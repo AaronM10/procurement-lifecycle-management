@@ -1,0 +1,32 @@
+%h1 New Vendor Created
+
+%p
+  Hello Admins and Procurement,
+
+%p
+  A new vendor has been registered in the system and requires your review for onboarding and compliance.
+
+%div{style: "background-color: #f9f9f9; padding: 15px; border-left: 4px solid #440099; margin: 20px 0;"}
+  %p
+    %strong Vendor Name:
+    = @vendor.name
+  %p
+    %strong Category:
+    = @vendor.category
+  %p
+    %strong Contact Email:
+    = @vendor.email
+  %p
+    %strong Description
+    = @vendor.description
+
+%p
+  Please log in to the dashboard to review the vendor details, documentation, and approval status.
+
+%p
+  = link_to "View Vendor Profile", @url, style: "display: inline-block; padding: 10px 20px; background-color: #440099; color: white; text-decoration: none; border-radius: 4px;"
+
+%hr
+
+%p
+  This is an automated notification from the Procurement System.

@@ -1,0 +1,15 @@
+- content_for :title, 'Create User'
+
+.uos-request-page
+  .uos-request-shell
+    %nav.uos-breadcrumbs{ aria: { label: 'breadcrumb' } }
+      %ol
+        %li= link_to 'Home', root_path
+        %li= link_to 'Users', users_path
+        %li Create User
+
+    .uos-page-heading
+      %h2 Create User
+      %p.uos-ref Add a University username for SSO users, or leave it blank to create a manual email/password user.
+
+    = render 'users/form'

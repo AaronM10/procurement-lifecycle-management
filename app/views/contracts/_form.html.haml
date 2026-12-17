@@ -1,0 +1,86 @@
+- contract_request = local_assigns[:request] || @request || @contract&.request
+- contract_submit_label = @contract&.persisted? ? "Update Contract" : "Create Contract"
+
+= simple_form_for([contract_request, @contract], url: request_contract_path(contract_request)) do |f|
+  .space-y-6
+    - if @contract.errors.any?
+      .rounded.border.border-red-200.bg-red-50.p-4
+        %h2.text-sm.font-semibold.text-red-700= "Please fix #{@contract.errors.count} error(s) before saving"
+        %ul.mt-2.list-disc.list-inside.text-sm.text-red-700
+          - @contract.errors.full_messages.each do |message|
+            %li= message
+
+    .grid.grid-cols-1.md:grid-cols-2.gap-6
+      .md:col-span-2
+        = f.input :title,
+          label: "Contract title",
+          required: true,
+          wrapper_html: { class: 'uos-field mb-0' },
+          input_html: { class: 'uos-input' }
+      
+      .md:col-span-2
+        = f.input :description,
+          label: "Description",
+          wrapper_html: { class: 'uos-field mb-0' },
+          input_html: { class: "w-full", rows: 4 }
+      
+      %div
+        = f.input :tier, 
+          as: :select, collection: Request::RISK_TIERS,
+          prompt: 'Select Risk Tier...',
+          required: true,
+          wrapper_html: { class: 'uos-field mb-0' },
+          input_html: { class: 'uos-input' }
+        = link_to "Help calculating risk tier", "/risk_tiering", class: "text-sm text-primary hover:underline"
+
+      = f.input :vendor_id,
+        as: :select,
+        label: "Vendor",
+        include_blank: "Select vendor",
+        collection: Vendor.all.map { |v| [v.name, v.id] },
+        required: true,
+        wrapper_html: { class: 'uos-field mb-0' },
+        input_html: { class: 'uos-input' }
+      
+      = f.input :start_date,
+        as: :string,
+        required: true,
+        label: "Start date",
+        wrapper_html: { class: 'uos-field mb-0' },
+        input_html: { class: 'uos-input', type: 'date', value: @contract.start_date&.strftime('%Y-%m-%d') }
+
+      = f.input :end_date,
+        as: :string,
+        required: true,
+        label: "End date",
+        wrapper_html: { class: 'uos-field mb-0' },
+        input_html: { class: 'uos-input', type: 'date', value: @contract.end_date&.strftime('%Y-%m-%d') }
+
+      .md:col-span-2
+        = f.input :social_and_sustianability,
+          label: "Social and sustainability",
+          wrapper_html: { class: 'uos-field mb-0' },
+        input_html: { class: 'uos-input' }
+      
+      
+      
+      
+      
+      .md:col-span-2.bg-gray-50.border.border-gray-300.rounded.p-4
+        .md:col-span-2
+          = f.input :signed,
+            as: :boolean,
+            label: "Signed",
+            wrapper_html: { class: 'uos-field mb-0' },
+            input_html: { class: 'uos-input' }         
+
+        .md:col-span-2
+          = f.input :signing_date,
+            as: :string,
+            label: "Signing date",
+            wrapper_html: { class: 'uos-field mb-0' },
+            input_html: { class: 'uos-input', type: 'date', value: @contract.signing_date&.strftime('%Y-%m-%d') }
+
+    .pt-6.border-t.border-border-light.flex.flex-col.sm:flex-row.items-center.justify-between.gap-3
+      = link_to "Back to Request", request_path(contract_request), class: "w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 bg-white border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-colors"
+      = f.button :submit, contract_submit_label, class: "w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 !bg-[#440099] hover:!bg-[#310070] !text-white border-0 font-bold transition-colors"

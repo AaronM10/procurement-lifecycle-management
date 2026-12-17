@@ -1,0 +1,37 @@
+# Ignore bundler config
+/.bundle
+
+# Ignore all logfiles and tempfiles
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+
+# Ignore storage
+/storage/*
+!/storage/.keep
+
+# Ignore master key
+/config/master.key
+/config/credentials.yml.enc
+
+# Ignore node modules
+/node_modules
+
+# Ignore bootsnap cache
+/tmp/cache/bootsnap*
+
+# Ignore DS_Store (Mac)
+.DS_Store
+
+
+# Ignore bin files
+/bin/*
+
+#For coverage
+/coverage/
+/public/packs-test
+
+# Ignore credentials keys
+/config/credentials/*.key
+/config/credentials/*.yml.enc

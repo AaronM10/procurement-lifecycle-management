@@ -1,0 +1,193 @@
+- content_for :title, 'Create Procurement Request'
+
+.uos-request-page
+  .uos-request-shell
+    %nav.uos-breadcrumbs{ aria: { label: 'breadcrumb' } }
+
+    .uos-page-heading
+      %h2 Create Procurement Request
+
+    #high-value-warning.uos-warning.d-none
+      %i.bi.bi-exclamation-triangle-fill
+      %p
+        %strong High Value Request:
+        Requests over £50,000 require additional review and approvals.
+
+    = simple_form_for(@request, html: { class: 'uos-request-form', novalidate: true }) do |f|
+      = f.error_notification
+
+      .uos-form-card
+        .uos-form-card-header
+          %h3
+            %span.uos-step-badge 1
+            Basic Information
+        .uos-form-card-body.row.g-4
+          .col-12
+            = f.input :title,
+              label: 'Title',
+              required: true,
+              hint: 'A concise summary of what is being procured.',
+              input_html: { class: 'uos-input', placeholder: 'e.g. New Lab Equipment for BioDept' },
+              wrapper_html: { class: 'uos-field mb-0' }
+          .col-md-6
+            = f.input :department_name,
+              as: :select,
+              label: 'Department / Faculty',
+              required: true,
+              collection: Request::DEPARTMENT_OPTIONS,
+              include_blank: 'Select a department or faculty',
+              input_html: { class: 'uos-input' },
+              wrapper_html: { class: 'uos-field mb-0' }
+          .col-md-6
+            = f.input :date_required_by,
+              as: :string,
+              label: 'Required By Date',
+              required: true,
+              input_html: { class: 'uos-input', type: 'date' },
+              wrapper_html: { class: 'uos-field mb-0' }
+          .col-md-6
+            = f.input :requirement_type,
+              as: :select,
+              required: true,
+              collection: Request.requirement_types.keys.map { |value| [value.gsub(/([a-z])([A-Z])/, '\\1 \\2'), value] },
+              wrapper_html: { class: 'uos-field mb-0' },
+              input_html: { class: 'uos-input' }
+          .col-md-6
+            = f.input :previous_tier,
+              as: :select, 
+              collection: Request::RISK_TIERS,
+              include_blank: 'No Previous Tier',
+              wrapper_html: { class: 'uos-field mb-0' },
+              input_html: { class: 'uos-input' }
+
+      .uos-form-card
+        .uos-form-card-header
+          %h3
+            %span.uos-step-badge 2
+            Budget and Procurement Details
+        .uos-form-card-body.row.g-4
+          .col-md-6
+            = f.input :budget_value,
+              label: 'Budget Value (GBP)',
+              required: true,
+              input_html: { class: 'uos-input', min: 0, step: 1 },
+              wrapper_html: { class: 'uos-field mb-0' }
+          .col-md-6
+            = f.input :estimated_procurement_value,
+              label: 'Estimated Procurement Value (GBP)',
+              required: true,
+              input_html: { class: 'uos-input', min: 0, step: 1 },
+              wrapper_html: { class: 'uos-field mb-0' }
+          .col-md-6
+            = f.input :cost_code,
+              hint: 'If known',
+              input_html: { class: 'uos-input', placeholder: 'e.g. X1234' },
+              wrapper_html: { class: 'uos-field mb-0' }
+          .col-md-6
+            = f.input :known_providers,
+              label: 'Known Providers',
+              hint: 'List possible vendors if known.',
+              input_html: { class: 'uos-input', placeholder: 'Vendor A, Vendor B' },
+              wrapper_html: { class: 'uos-field mb-0' }
+          .col-md-6
+            = f.input :budget_approved,
+              as: :boolean,
+              label: 'Budget already approved?',
+              wrapper_html: { class: 'uos-field uos-boolean-field mb-0' }
+          .col-md-6
+            = f.input :is_renewal,
+              as: :boolean,
+              label: 'Is this a renewal?',
+              wrapper_html: { class: 'uos-field uos-boolean-field mb-0' }
+
+      .uos-form-card
+        .uos-form-card-header
+          %h3
+            %span.uos-step-badge 3
+            Business Justification
+        .uos-form-card-body.row.g-4
+          .col-12
+            = f.input :key_information,
+              as: :text,
+              label: 'Key Information',
+              required: true,
+              hint: 'Provide relevant operational context, constraints, and outcomes.',
+              input_html: { class: 'uos-input', rows: 4 },
+              wrapper_html: { class: 'uos-field mb-0' }
+          .col-12
+            = f.input :social_value_and_sustainability,
+              as: :text,
+              required: true,
+              label: 'Social Value and Sustainability',
+              hint: 'Explain sustainability and social value considerations for this request.',
+              input_html: { class: 'uos-input', rows: 3 },
+              wrapper_html: { class: 'uos-field mb-0' }
+
+      .uos-actions
+        = link_to 'Cancel Request', requests_path, class: 'btn uos-btn uos-btn-secondary'
+        %button.btn.uos-btn.uos-btn-primary{ type: 'submit' }
+          Submit Request
+          %i.bi.bi-send-fill
+
+:javascript
+  (function () {
+    function toggleHighValueWarning() {
+      var valueInput = document.getElementById('request_estimated_procurement_value');
+      var warning = document.getElementById('high-value-warning');
+
+      if (!valueInput || !warning) {
+        return;
+      }
+
+      var currentValue = parseFloat(valueInput.value || '0');
+
+      if (currentValue >= 50000) {
+        warning.classList.remove('d-none');
+      } else {
+        warning.classList.add('d-none');
+      }
+    }
+
+    function bindRequestFormValidation() {
+      var form = document.querySelector('.uos-request-form');
+
+      if (!form || form.dataset.validationBound === 'true') {
+        return;
+      }
+
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+          form.reportValidity();
+
+          var firstInvalidField = form.querySelector(':invalid');
+          if (firstInvalidField) {
+            firstInvalidField.focus();
+          }
+        }
+
+        form.classList.add('was-validated');
+      });
+
+      form.dataset.validationBound = 'true';
+    }
+
+    function initRequestFormWarning() {
+      var valueInput = document.getElementById('request_estimated_procurement_value');
+
+      if (!valueInput || valueInput.dataset.warningBound === 'true') {
+        toggleHighValueWarning();
+        bindRequestFormValidation();
+        return;
+      }
+
+      valueInput.addEventListener('input', toggleHighValueWarning);
+      valueInput.dataset.warningBound = 'true';
+      toggleHighValueWarning();
+      bindRequestFormValidation();
+    }
+
+    document.addEventListener('DOMContentLoaded', initRequestFormWarning);
+    document.addEventListener('turbo:load', initRequestFormWarning);
+  })();

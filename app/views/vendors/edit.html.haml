@@ -1,0 +1,18 @@
+- content_for :title, "Edit Vendor"
+
+.uos-request-page
+  .uos-request-shell
+    %nav.uos-breadcrumbs{ aria: { label: "breadcrumb" } }
+      %ol
+        %li= link_to "Home", root_path
+        %li= link_to "Vendors", vendors_path
+        %li= link_to @vendor.name.presence || "Vendor", vendor_path(@vendor)
+        %li Edit Vendor
+
+    .uos-page-heading
+      %h2 Edit Vendor
+      %p.uos-ref
+        Vendor ID
+        %span= @vendor.id
+
+    = render "form", submit_label: "Save Changes", cancel_label: "Cancel Edit", cancel_path: vendor_path(@vendor)

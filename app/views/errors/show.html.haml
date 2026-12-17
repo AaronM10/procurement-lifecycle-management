@@ -1,0 +1,73 @@
+- page_heading = @error_details[:title].sub(/\A\d+\s+/, '')
+- request_token = request.request_id.to_s.delete('-').first(6)
+- error_reference = "ERR-PROC-#{@status_code}-#{request_token.present? ? request_token.upcase : 'LOCAL'}"
+!!!
+%html{ lang: 'en' }
+  %head
+    %meta{ charset: 'utf-8' }
+    %meta{ name: 'viewport', content: 'width=device-width, initial-scale=1.0' }
+    %meta{ name: 'robots', content: 'noindex, nofollow' }
+    %title= "#{page_heading} | University Procurement System"
+    %script{ src: 'https://cdn.tailwindcss.com?plugins=forms,typography' }
+    %link{ href: 'https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700;900&family=Open+Sans:wght@300;400;600;700&display=swap', rel: 'stylesheet' }
+    %link{ href: 'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined', rel: 'stylesheet' }
+    :javascript
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#440099",
+              "primary-hover": "#350075",
+              "background-light": "#F8F8F8",
+              "background-dark": "#121212",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1E1E1E",
+              "border-light": "#E5E7EB",
+              "border-dark": "#374151"
+            },
+            fontFamily: {
+              display: ["Merriweather", "serif"],
+              sans: ["Open Sans", "sans-serif"]
+            },
+            borderRadius: {
+              DEFAULT: "4px"
+            }
+          }
+        }
+      };
+  %body{ class: 'bg-white font-sans text-gray-900 min-h-screen flex flex-col' }
+    %header.w-full.bg-white.border-b.border-border-light.py-4.shadow-sm
+      .container.mx-auto.px-6.flex.justify-between.items-center
+        .flex.items-center.space-x-4
+          .flex.items-center.space-x-2
+            %img.h-12.w-auto{ alt: "University of Sheffield Logo", src: "https://static.wikia.nocookie.net/logopedia/images/1/1e/University_of_Sheffield_2022_S.svg/revision/latest/scale-to-width-down/250?cb=20221112201046" }
+          .h-8.w-px.bg-gray-300.mx-4.hidden.sm:block
+          %span.text-sm.font-semibold.tracking-wide.text-gray-700.uppercase.hidden.sm:block
+            Procurement & Lifecycle Management
+        %a{ class: 'text-sm text-primary hover:underline font-medium flex items-center gap-1', href: '#' }
+          %span.material-icons-outlined.text-base
+            help_outline
+          Need Help?
+
+    %main.flex-grow.flex.items-center.justify-center.p-6
+      .max-w-2xl.w-full.text-center
+        .mb-8.relative.inline-block
+          .absolute.inset-0.bg-primary.opacity-10.blur-2xl.rounded-full
+          %div{ class: 'relative bg-surface-light p-6 rounded-full border border-border-light shadow-lg inline-flex items-center justify-center' }
+            %span{ class: 'material-icons-outlined text-6xl md:text-8xl text-gray-400' } dns
+            %div{ class: 'absolute -bottom-2 -right-2 bg-red-100 rounded-full p-2 border-4 border-surface-light' }
+              %span{ class: 'material-icons-outlined text-2xl text-red-600' } warning
+        %h1{ class: 'font-display text-6xl md:text-8xl font-bold text-gray-800 mb-2 tracking-tight' }= @status_code
+        %h2{ class: 'text-2xl md:text-3xl font-bold text-gray-700 mb-6' }= page_heading
+        %div{ class: 'bg-surface-light p-6 md:p-8 rounded-lg border-l-4 border-primary shadow-sm text-left mx-auto max-w-lg mb-8' }
+          %p{ class: 'text-gray-600 mb-4 leading-relaxed' }= @error_details[:description]
+          %p{ class: 'text-sm text-gray-500' }
+            %strong Tip:
+            = " #{@error_details[:explanation]}"
+        .flex.flex-col.sm:flex-row.items-center.justify-center.gap-4
+          %a{ class: 'w-full sm:w-auto px-8 py-3 bg-primary hover:bg-primary-hover text-white rounded shadow transition-all flex items-center justify-center gap-2 group', href: 'javascript:history.back()' }
+            %span{ class: 'material-icons-outlined group-hover:-translate-x-1 transition-transform text-sm' } arrow_back
+            Go Back
+          %a{ class: 'w-full sm:w-auto px-8 py-3 bg-transparent border border-gray-300 text-gray-700 hover:bg-gray-50 rounded transition-colors flex items-center justify-center gap-2', href: 'javascript:window.location.reload()' }
+            %span.material-icons-outlined.text-sm refresh
+            Reload Page

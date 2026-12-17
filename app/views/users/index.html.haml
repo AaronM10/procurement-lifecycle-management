@@ -1,0 +1,140 @@
+- content_for :head do
+  %script{ src: "https://cdn.tailwindcss.com?plugins=forms,typography" }
+  %link{ href: "https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap", rel: "stylesheet" }
+  %link{ href: "https://fonts.googleapis.com/icon?family=Material+Icons", rel: "stylesheet" }
+  :javascript
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#440099",
+            "primary-hover": "#330077",
+            secondary: "#000000",
+            "background-light": "#F8F8F8",
+            "surface-light": "#FFFFFF",
+            "border-light": "#E5E7EB"
+          },
+          fontFamily: {
+            display: ["'Source Sans Pro'", "sans-serif"],
+            body: ["'Source Sans Pro'", "sans-serif"]
+          },
+          borderRadius: {
+            DEFAULT: "0px",
+            lg: "0px"
+          }
+        }
+      }
+    };
+  :css
+    .admin-users-dashboard {
+      font-family: 'Source Sans Pro', sans-serif;
+    }
+
+- total_users = User.count
+- admin_count = User.role_admin.count
+- procurement_count = User.role_procurement.count
+- requester_count = User.role_requester.count
+- restricted_count = User.role_restricted.count
+- start_result = total_users.zero? ? 0 : (@page_number * 10) + 1
+- end_result = [(@page_number * 10) + @users.size, total_users].min
+- next_disabled = end_result >= total_users
+- role_badges = { "Admin" => "bg-purple-100 text-purple-800 border-purple-200", "Procurement" => "bg-blue-100 text-blue-800 border-blue-200", "Requester" => "bg-green-100 text-green-800 border-green-200", "Restricted" => "bg-gray-100 text-gray-800 border-gray-300" }
+
+.admin-users-dashboard.bg-background-light.font-body.min-h-screen.p-4.md:p-8
+  .mb-6.text-sm.text-gray-500.flex.items-center
+    = link_to "Home", root_path, class: "hover:text-primary"
+    %span.mx-2 /
+    %span.text-gray-800.font-semibold User Management
+
+  .grid.grid-cols-1.md:grid-cols-2.lg:grid-cols-4.gap-6.mb-8
+    .bg-surface-light.p-6.shadow-sm.border-t-4.border-purple-500
+      .flex.justify-between.items-start
+        %div
+          %p.text-sm.font-medium.text-gray-500.uppercase.tracking-wide Admins
+          %h3.text-3xl.font-bold.text-gray-900.mt-1= admin_count
+        .p-2.bg-purple-100.rounded-md
+          %span.material-icons.text-purple-600 admin_panel_settings
+    .bg-surface-light.p-6.shadow-sm.border-t-4.border-blue-500
+      .flex.justify-between.items-start
+        %div
+          %p.text-sm.font-medium.text-gray-500.uppercase.tracking-wide Procurement
+          %h3.text-3xl.font-bold.text-gray-900.mt-1= procurement_count
+        .p-2.bg-blue-100.rounded-md
+          %span.material-icons.text-blue-600 groups
+    .bg-surface-light.p-6.shadow-sm.border-t-4.border-green-500
+      .flex.justify-between.items-start
+        %div
+          %p.text-sm.font-medium.text-gray-500.uppercase.tracking-wide Requesters
+          %h3.text-3xl.font-bold.text-gray-900.mt-1= requester_count
+        .p-2.bg-green-100.rounded-md
+          %span.material-icons.text-green-600 person
+    .bg-surface-light.p-6.shadow-sm.border-t-4.border-gray-500
+      .flex.justify-between.items-start
+        %div
+          %p.text-sm.font-medium.text-gray-500.uppercase.tracking-wide Restricted
+          %h3.text-3xl.font-bold.text-gray-900.mt-1= restricted_count
+        .p-2.bg-gray-100.rounded-md
+          %span.material-icons.text-gray-600 lock
+
+  .bg-surface-light.shadow-sm.border.border-border-light
+    .p-5.border-b.border-border-light.flex.flex-col.sm:flex-row.justify-between.items-center.gap-4
+      %h2.text-xl.font-bold.text-gray-900.flex.items-center
+        %span.material-icons.mr-2.text-primary table_view
+        All Users
+
+    .overflow-x-auto
+      %table.w-full.text-left.border-collapse.text-base
+        %thead
+          %tr.bg-gray-100.text-gray-600.text-base.font-semibold.border-b.border-gray-200
+            %th.p-4 Forename
+            %th.p-4 Surname
+            %th.p-4 Username
+            %th.p-4 Email
+            %th.p-4 Role
+            %th.p-4 Assigned Requests
+            %th.p-4.text-right Actions
+        %tbody.divide-y.divide-gray-200
+          - @users.each do |user|
+            - role_badge_classes = role_badges.fetch(user.role, "bg-gray-100 text-gray-800 border-gray-300")
+            - assigned_request_count = @assigned_request_counts.fetch(user.id, 0)
+            %tr.hover:bg-gray-50.transition-colors.group
+              %td.p-4.text-base.font-medium.text-gray-900= user.forename.presence || "Not provided"
+              %td.p-4.text-base.font-medium.text-gray-900= user.surname.presence || "Not provided"
+              %td.p-4.text-base.text-gray-600= user.username.presence || "Manual"
+              %td.p-4.text-base.text-gray-600= user.email
+              %td.p-4
+                %span{ class: "inline-flex items-center px-2.5 py-0.5 text-sm font-medium border #{role_badge_classes}" }= user.role
+              %td.p-4.text-base.text-gray-700
+                %span.inline-flex.items-center.justify-center.min-w-8.px-2.5.py-1.bg-gray-100.text-gray-900.font-semibold= assigned_request_count
+              %td.p-4.text-right
+                = link_to user_path(user), class: "text-gray-400 hover:text-primary p-2", title: "Show" do
+                  %span.material-icons.text-xl visibility
+                = link_to edit_user_path(user), class: "text-gray-400 hover:text-primary p-2", title: "Edit" do
+                  %span.material-icons.text-xl edit
+                = link_to user_path(user), method: :delete, data: { confirm: "Are you sure you want to delete this user? This action cannot be undone." }, class: "text-gray-400 hover:text-red-600 p-2", title: "Destroy" do
+                  %span.material-icons.text-xl delete
+
+    .p-4.border-t.border-border-light.flex.items-center.justify-between
+      %p.text-sm.text-gray-600
+        Showing
+        %span.font-medium= start_result
+        to
+        %span.font-medium= end_result
+        of
+        %span.font-medium= total_users
+        results
+      %nav.inline-flex.-space-x-px{ aria: { label: "Pagination" } }
+        = link_to users_path(page: @page_number - 1), class: "relative inline-flex items-center px-2 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 #{'pointer-events-none opacity-50' if @page_number <= 0}" do
+          %span.sr-only Previous
+          %span.material-icons.text-sm chevron_left
+        = link_to "#{@page_number + 1}", users_path(page: @page_number), class: "relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-primary hover:bg-gray-50 font-bold border-b-2 border-b-primary"
+        = link_to users_path(page: @page_number + 1), class: "relative inline-flex items-center px-2 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 #{'pointer-events-none opacity-50' if next_disabled}" do
+          %span.sr-only Next
+          %span.material-icons.text-sm chevron_right
+
+  .mt-8.pt-6.border-t.border-gray-200.flex.flex-col.md:flex-row.justify-between.text-xs.text-gray-500
+    %div.mb-4.md:mb-0
+      %p= "\u00A9 #{Time.current.year} The University of Sheffield"
+
+    

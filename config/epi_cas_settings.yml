@@ -1,0 +1,84 @@
+development:
+  app_title: "Procurement & Lifecycle Management"
+  auth_method: :ldap
+  cas_logout_url: "https://login.shef.ac.uk/cas/logout"
+  read_only: false
+  return_deactivated_account: false
+  groups_allowed_to_log_in:
+    - :staff
+    - :staff_honorary
+    - :staff_visiting
+    - :student_undergraduate
+  groups_allowed_to_be_created:
+    - :staff
+    - :staff_honorary
+    - :staff_visiting
+    - :student_undergraduate
+
+test:
+  app_title: "Procurement & Lifecycle Management"
+  auth_method: :ldap
+  cas_logout_url: "https://login.shef.ac.uk/cas/logout"
+  read_only: false
+  return_deactivated_account: false
+  groups_allowed_to_log_in:
+    - :staff
+    - :staff_honorary
+    - :staff_visiting
+    - :student_undergraduate
+  groups_allowed_to_be_created:
+    - :staff
+    - :staff_honorary
+    - :staff_visiting
+    - :student_undergraduate
+
+qa:
+  app_title: "Procurement & Lifecycle Management"
+  auth_method: :cas
+  cas_logout_url: "https://login.shef.ac.uk/cas/logout"
+  read_only: false
+  return_deactivated_account: false
+  groups_allowed_to_log_in:
+    - :staff
+    - :staff_honorary
+    - :staff_visiting
+    - :student_undergraduate
+  groups_allowed_to_be_created:
+    - :staff
+    - :staff_honorary
+    - :staff_visiting
+    - :student_undergraduate
+
+demo:
+  app_title: "Procurement & Lifecycle Management"
+  auth_method: :cas
+  cas_logout_url: "https://login.shef.ac.uk/cas/logout"
+  read_only: false
+  return_deactivated_account: false
+  groups_allowed_to_log_in:
+    - :staff
+    - :staff_honorary
+    - :staff_visiting
+    - :student_undergraduate
+  groups_allowed_to_be_created:
+    - :staff
+    - :staff_honorary
+    - :staff_visiting
+    - :student_undergraduate
+
+production:
+  app_title: "Procurement & Lifecycle Management"
+  auth_method: :cas
+  cas_logout_url: "https://login.shef.ac.uk/cas/logout"
+  read_only: false
+  return_deactivated_account: false
+  groups_allowed_to_log_in:
+    - :staff
+    - :staff_honorary
+    - :staff_visiting
+    - :student_undergraduate
+  groups_allowed_to_be_created:
+    - :staff
+    - :staff_honorary
+    - :staff_visiting
+    - :student_undergraduate

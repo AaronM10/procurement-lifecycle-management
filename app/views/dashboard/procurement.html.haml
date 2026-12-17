@@ -1,0 +1,80 @@
+- content_for :hide_chrome, true
+
+= render "navbar"
+
+- active_assigned = [@total_assigned.to_i - @completed_assigned.to_i, 0].max
+- completion_rate = @total_assigned.to_i.positive? ? ((@completed_assigned.to_f / @total_assigned) * 100).round : 0
+- procurement_kpis = []
+- procurement_kpis << { label: "Assigned Requests", value: @total_assigned, icon: "assignment_ind", tone: "purple", detail: "#{active_assigned} currently active", path: requests_path }
+- procurement_kpis << { label: "Triage Started", value: @triage_started, icon: "rule", tone: "blue", detail: "Awaiting triage outcome", path: requests_path }
+- procurement_kpis << { label: "Awaiting Agreement", value: @awaiting_agreement, icon: "approval", tone: "amber", detail: "Ready for agreement work", path: requests_path }
+- procurement_kpis << { label: "Completed", value: @completed_assigned, icon: "verified", tone: "green", detail: "#{completion_rate}% of assigned workload", path: requests_path }
+
+%main.dashboard-main
+  %section.dashboard-page-header
+    .dashboard-page-heading
+      %p.dashboard-eyebrow Procurement workspace
+      %h1 Procurement Dashboard
+
+  %section.dashboard-kpi-grid{ "aria-label" => "Procurement KPI summary" }
+    - procurement_kpis.each do |kpi|
+      = link_to kpi[:path], class: "dashboard-kpi-card dashboard-kpi-card-#{kpi[:tone]}" do
+        .dashboard-kpi-icon
+          %span.material-symbols-outlined= kpi[:icon]
+        .dashboard-kpi-copy
+          %span.dashboard-kpi-label= kpi[:label]
+          %strong.dashboard-kpi-value= kpi[:value]
+          %span.dashboard-kpi-detail= kpi[:detail]
+
+  %section.dashboard-insight-grid
+    .dashboard-insight-panel.dashboard-urgent-triage-panel
+      .dashboard-urgent-header
+        .dashboard-urgent-title
+          %span.material-symbols-outlined pending_actions
+          %div
+            %p.dashboard-eyebrow Action required
+            %h2 Urgent Triage Queue
+        %span.dashboard-urgent-count= "#{@urgent_triage_count} assigned"
+
+      .dashboard-urgent-list
+        - if @urgent_triage_requests.any?
+          - @urgent_triage_requests.each do |request|
+            - request_date = request.date_submitted || Time.current
+            - ref_id = "REQ-#{request_date.year}-#{request.id.to_s.rjust(3, '0')}"
+            - requester_name = [request.requester&.forename, request.requester&.surname].compact.join(" ").presence || "Unassigned requester"
+            - request_value = request.estimated_procurement_value.to_i
+            - days_waiting = ((Time.current.to_date - request_date.to_date).to_i rescue 0)
+            - high_value = request_value >= 50_000
+            - priority_label = high_value ? "High value" : (days_waiting >= 7 ? "Waiting #{days_waiting}d" : "Needs triage")
+            - priority_tone = high_value ? "red" : (days_waiting >= 7 ? "amber" : "purple")
+            - triage_action_path = request.triage.present? ? edit_request_triage_path(request) : new_request_triage_path(request)
+            .dashboard-urgent-item
+              .dashboard-urgent-main
+                %span{ class: "dashboard-priority-dot dashboard-priority-dot-#{priority_tone}" }
+                .dashboard-urgent-copy
+                  %strong= sanitize request.title
+                  %span= "#{ref_id} - #{requester_name} - #{number_to_currency(request_value, unit: '£', precision: 0)}"
+                  .dashboard-urgent-tags
+                    %span{ class: "dashboard-urgent-tag dashboard-urgent-tag-#{priority_tone}" }= priority_label
+                    %span.dashboard-urgent-tag= request.department_name.presence || "No department"
+              .dashboard-urgent-actions
+                = link_to "Triage", triage_action_path, class: "dashboard-mini-button dashboard-mini-button-primary"
+                = link_to "Details", request_path(request), class: "dashboard-mini-button dashboard-mini-button-secondary"
+        - else
+          .dashboard-empty-state
+            %span.material-symbols-outlined task_alt
+            %strong No urgent triage items
+            %span Assigned requests needing triage will appear here.
+
+    .dashboard-insight-panel
+      .dashboard-panel-heading
+        %div
+          %p.dashboard-eyebrow Throughput
+          %h2 Assigned Completion Rate
+        %span.material-symbols-outlined trending_up
+      .dashboard-large-metric
+        %strong= "#{completion_rate}%"
+        %span= "#{@completed_assigned} of #{@total_assigned} assigned requests complete"
+      .dashboard-progress-track
+        .dashboard-progress-fill{ style: "width: #{[completion_rate, 100].min}%;" }
+      = link_to "Review assigned requests", requests_path, class: "dashboard-text-link"

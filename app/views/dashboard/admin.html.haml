@@ -1,0 +1,90 @@
+- content_for :hide_chrome, true
+
+= render "navbar"
+
+- contract_days = (@getting_average_days_by_year_overall || 0).to_f.round(1)
+- triage_days = (@getting_average_days_by_year_overall_triage || 0).to_f.round(1)
+- completion_rate = @total_requests.to_i.positive? ? ((@completed_requests.to_f / @total_requests) * 100).round : 0
+- admin_kpis = []
+- admin_kpis << { label: "Total Users", value: @total_users, icon: "group", tone: "purple", detail: "Registered portal accounts", path: users_path }
+- admin_kpis << { label: "Total Requests", value: @total_requests, icon: "assignment", tone: "blue", detail: "Requests submitted across the system", path: requests_path }
+- admin_kpis << { label: "Completed Requests", value: @completed_requests, icon: "task_alt", tone: "green", detail: "#{completion_rate}% completion rate", path: requests_path }
+- admin_kpis << { label: "Open Requests", value: @open_requests, icon: "pending_actions", tone: "amber", detail: "Still moving through procurement", path: requests_path }
+
+%main.dashboard-main
+  %section.dashboard-page-header
+    .dashboard-page-heading
+      %p.dashboard-eyebrow System overview
+      %h1 Admin Dashboard
+
+  %section.dashboard-kpi-grid{ "aria-label" => "Admin KPI summary" }
+    - admin_kpis.each do |kpi|
+      = link_to kpi[:path], class: "dashboard-kpi-card dashboard-kpi-card-#{kpi[:tone]}" do
+        .dashboard-kpi-icon
+          %span.material-symbols-outlined= kpi[:icon]
+        .dashboard-kpi-copy
+          %span.dashboard-kpi-label= kpi[:label]
+          %strong.dashboard-kpi-value= kpi[:value]
+          %span.dashboard-kpi-detail= kpi[:detail]
+
+  %section.dashboard-insight-grid
+    .dashboard-insight-panel.dashboard-urgent-triage-panel
+      .dashboard-urgent-header
+        .dashboard-urgent-title
+          %span.material-symbols-outlined pending_actions
+          %div
+            %p.dashboard-eyebrow Action required
+            %h2 Urgent Triage Queue
+        %span.dashboard-urgent-count= "#{@urgent_triage_count} pending"
+
+      .dashboard-urgent-list
+        - if @urgent_triage_requests.any?
+          - @urgent_triage_requests.each do |request|
+            - request_date = request.date_submitted || Time.current
+            - ref_id = "REQ-#{request_date.year}-#{request.id.to_s.rjust(3, '0')}"
+            - requester_name = [request.requester&.forename, request.requester&.surname].compact.join(" ").presence || "Unassigned requester"
+            - request_value = request.estimated_procurement_value.to_i
+            - days_waiting = ((Time.current.to_date - request_date.to_date).to_i rescue 0)
+            - high_value = request_value >= 50_000
+            - priority_label = high_value ? "High value" : (days_waiting >= 7 ? "Waiting #{days_waiting}d" : "Needs triage")
+            - priority_tone = high_value ? "red" : (days_waiting >= 7 ? "amber" : "purple")
+            - triage_action_path = request.triage.present? ? edit_request_triage_path(request) : new_request_triage_path(request)
+            .dashboard-urgent-item
+              .dashboard-urgent-main
+                %span{ class: "dashboard-priority-dot dashboard-priority-dot-#{priority_tone}" }
+                .dashboard-urgent-copy
+                  %strong= sanitize request.title
+                  %span= "#{ref_id} - #{requester_name} - #{number_to_currency(request_value, unit: '£', precision: 0)}"
+                  .dashboard-urgent-tags
+                    %span{ class: "dashboard-urgent-tag dashboard-urgent-tag-#{priority_tone}" }= priority_label
+                    %span.dashboard-urgent-tag= request.department_name.presence || "No department"
+              .dashboard-urgent-actions
+                - if request.procurement_member.present?
+                  = link_to "Triage", triage_action_path, class: "dashboard-mini-button dashboard-mini-button-primary"
+                - else
+                  = link_to "Assign", edit_request_path(request), class: "dashboard-mini-button dashboard-mini-button-primary"
+                = link_to "Details", request_path(request), class: "dashboard-mini-button dashboard-mini-button-secondary"
+        - else
+          .dashboard-empty-state
+            %span.material-symbols-outlined task_alt
+            %strong No urgent triage items
+            %span New requests needing triage will appear here.
+
+    .dashboard-insight-panel
+      .dashboard-panel-heading
+        %div
+          %p.dashboard-eyebrow Performance
+          %h2 Average Processing Time
+        %span.material-symbols-outlined monitoring
+      .dashboard-metric-pair
+        .dashboard-metric-block
+          %span Contract completion
+          %strong= "#{contract_days} days"
+        .dashboard-metric-block
+          %span Triage completion
+          %strong= "#{triage_days} days"
+      .dashboard-progress-row
+        %span Completion rate
+        %strong= "#{completion_rate}%"
+      .dashboard-progress-track
+        .dashboard-progress-fill{ style: "width: #{[completion_rate, 100].min}%;" }

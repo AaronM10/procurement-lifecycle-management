@@ -1,0 +1,58 @@
+-# frozen_string_literal: true
+= simple_form_for(@user, html: { class: 'uos-request-form', novalidate: true }) do |f|
+  = f.error_notification
+
+  .uos-form-card
+    .uos-form-card-header
+      %h3
+        %span.uos-step-badge 1
+        User Identity
+    .uos-form-card-body.row.g-4
+      .col-md-6
+        = f.input :username,
+          readonly: @user.persisted?,
+          input_html: { class: 'uos-input' },
+          wrapper_html: { class: 'uos-field mb-0' }
+      .col-md-6
+        = f.input :forename,
+          readonly: @user.username.present?,
+          input_html: { class: 'uos-input' },
+          wrapper_html: { class: 'uos-field mb-0' }
+      .col-md-6
+        = f.input :surname,
+          readonly: @user.username.present?,
+          input_html: { class: 'uos-input' },
+          wrapper_html: { class: 'uos-field mb-0' }
+      .col-md-6
+        = f.input :email,
+          readonly: @user.username.present?,
+          input_html: { class: 'uos-input' },
+          wrapper_html: { class: 'uos-field mb-0' }
+
+  .uos-form-card
+    .uos-form-card-header
+      %h3
+        %span.uos-step-badge 2
+        Access and Role
+    .uos-form-card-body.row.g-4
+      .col-md-6
+        = f.input :role,
+          as: :select,
+          include_blank: false,
+          collection: User.roles.keys.map { |role| [role.titleize, role] },
+          input_html: { class: 'uos-input' },
+          wrapper_html: { class: 'uos-field mb-0' }
+      - unless @user.persisted?
+        .col-md-6
+          = f.input :password,
+            input_html: { class: 'uos-input' },
+            wrapper_html: { class: 'uos-field mb-0' }
+        .col-md-6
+          = f.input :password_confirmation,
+            input_html: { class: 'uos-input' },
+            wrapper_html: { class: 'uos-field mb-0' }
+
+  .uos-actions
+    = link_to 'Cancel', (@user.persisted? ? user_path(@user) : users_path), class: 'btn uos-btn uos-btn-secondary'
+    %button.btn.uos-btn.uos-btn-primary{ type: 'submit' }
+      = @user.persisted? ? 'Save Changes' : 'Create User'

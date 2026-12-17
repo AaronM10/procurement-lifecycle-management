@@ -1,0 +1,23 @@
+%h1 Contract Approved!
+
+%p
+  Hello #{@request.procurement_member.forename},
+
+%p
+  You have a request to review.
+%div{style: "background-color: #f9f9f9; padding: 15px; border-left: 4px solid #440099; margin: 20px 0;"}
+  %p
+    %strong Request ID:
+    = @request.id
+  %p
+    %strong Title:
+    = @request.title
+
+%p
+  = link_to "View Contract", @url, style: "display: inline-block; padding: 10px 20px; background-color: #440099; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;"
+
+%hr
+
+%p
+  %small
+    This is an automated notification. 

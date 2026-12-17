@@ -1,0 +1,232 @@
+- if current_user.role_requester? || current_user.role_admin? || current_user.role_procurement?
+  - content_for :head do
+    %script{ src: "https://cdn.tailwindcss.com?plugins=forms,typography" }
+    %link{ href: "https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap", rel: "stylesheet" }
+    %link{ href: "https://fonts.googleapis.com/icon?family=Material+Icons", rel: "stylesheet" }
+    %link{ href: "https://fonts.googleapis.com/icon?family=Material+Icons+Outlined", rel: "stylesheet" }
+    :javascript
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#440099",
+              "primary-hover": "#330077",
+              secondary: "#000000",
+              "background-light": "#F8F8F8",
+              "background-dark": "#121212",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1E1E1E",
+              "border-light": "#E5E7EB",
+              "border-dark": "#374151",
+              "text-light": "#111827",
+              "text-dark": "#E5E7EB"
+            },
+            fontFamily: {
+              display: ["'Source Sans Pro'", "sans-serif"],
+              body: ["'Source Sans Pro'", "sans-serif"]
+            },
+            borderRadius: {
+              DEFAULT: "0px",
+              lg: "0px"
+            }
+          }
+        }
+      };
+    :css
+      .requester-dashboard {
+        font-family: 'Source Sans Pro', sans-serif;
+      }
+
+  - is_admin_view = current_user.role_admin?
+  - is_procurement_view = current_user.role_procurement?
+  - dashboard_title = is_admin_view ? "All Requests" : (is_procurement_view ? "Procurement Dashboard" : "Requester Dashboard")
+  - requests_title = is_admin_view ? "All Requests" : (is_procurement_view ? "Assigned Requests" : "My Requests")
+  - requests_scope = is_admin_view ? Request.all : (is_procurement_view ? Request.where(procurement_team_id: current_user.id) : Request.where(requester_id: current_user.id))
+  - pending_count = requests_scope.where(status: ["AwaitingAgreement", "AwaitingVendor"]).count
+  - in_progress_count = requests_scope.where(status: ["TriageStarted", "CreatingContract"]).count
+  - completed_count = requests_scope.where(status: "Complete").count
+  - draft_count = requests_scope.where(status: "Recieved").count
+  - status_param = (@status || params.dig(:search, :status)).presence
+  - title_param = (@title || params.dig(:search, :title)).to_s
+  - filtered_scope = requests_scope
+  - filtered_scope = filtered_scope.where(status: status_param) if status_param.present?
+  - filtered_scope = filtered_scope.where("title ILIKE ?", "%#{title_param}%") if title_param.present?
+  - total_results = filtered_scope.count
+  - searching = status_param.present? || title_param.present?
+  - pagination_url_for = ->(page) { searching ? search_requests_path(page: page) : requests_path(page: page) }
+  - pagination_method = searching ? :post : :get
+  - status_styles = { "Recieved" => "bg-gray-100 text-gray-800 border-gray-300", "TriageStarted" => "bg-blue-100 text-blue-800 border-blue-200", "AwaitingAgreement" => "bg-yellow-100 text-yellow-800 border-yellow-200", "AwaitingVendor" => "bg-yellow-100 text-yellow-800 border-yellow-200", "CreatingContract" => "bg-indigo-100 text-indigo-800 border-indigo-200", "Complete" => "bg-green-100 text-green-800 border-green-200" }
+  - status_labels = { "Recieved" => "Draft", "TriageStarted" => "Submitted", "AwaitingAgreement" => "Pending Approval", "AwaitingVendor" => "In Progress", "CreatingContract" => "In Progress", "Complete" => "Approved" }
+
+  .requester-dashboard.bg-background-light.font-body.min-h-screen.p-4.md:p-8
+    .mb-6.text-sm.text-gray-500.flex.items-center
+      = link_to "Home", root_path, class: "hover:text-primary"
+      %span.mx-2 /
+      %span.text-gray-800.font-semibold= dashboard_title
+
+    .flex.flex-col.md:flex-row.md:items-center.justify-end.mb-8
+      .mt-4.md:mt-0.flex.space-x-3
+        = link_to "Reset Filters", requests_path, class: "flex items-center px-5 py-2.5 bg-white border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-colors shadow-sm"
+
+    .grid.grid-cols-1.md:grid-cols-2.lg:grid-cols-4.gap-6.mb-8
+      .bg-surface-light.p-6.shadow-sm.border-t-4.border-yellow-500
+        .flex.justify-between.items-start
+          %div
+            %p.text-sm.font-medium.text-gray-500.uppercase.tracking-wide Pending Approval
+            %h3.text-3xl.font-bold.text-gray-900.mt-1= pending_count
+          .p-2.bg-yellow-100.rounded-md
+            %span.material-icons.text-yellow-600 hourglass_empty
+      .bg-surface-light.p-6.shadow-sm.border-t-4.border-blue-500
+        .flex.justify-between.items-start
+          %div
+            %p.text-sm.font-medium.text-gray-500.uppercase.tracking-wide In Progress
+            %h3.text-3xl.font-bold.text-gray-900.mt-1= in_progress_count
+          .p-2.bg-blue-100.rounded-md
+            %span.material-icons.text-blue-600 sync
+      .bg-surface-light.p-6.shadow-sm.border-t-4.border-green-500
+        .flex.justify-between.items-start
+          %div
+            %p.text-sm.font-medium.text-gray-500.uppercase.tracking-wide Completed
+            %h3.text-3xl.font-bold.text-gray-900.mt-1= completed_count
+          .p-2.bg-green-100.rounded-md
+            %span.material-icons.text-green-600 check_circle
+      .bg-surface-light.p-6.shadow-sm.border-t-4.border-gray-400
+        .flex.justify-between.items-start
+          %div
+            %p.text-sm.font-medium.text-gray-500.uppercase.tracking-wide Drafts
+            %h3.text-3xl.font-bold.text-gray-900.mt-1= draft_count
+          .p-2.bg-gray-100.rounded-md
+            %span.material-icons.text-gray-600 edit_note
+
+    .bg-surface-light.shadow-sm.border.border-border-light
+      .p-5.border-b.border-border-light.flex.flex-col.sm:flex-row.justify-between.items-center.gap-4
+        %h2.text-xl.font-bold.text-gray-900.flex.items-center
+          %span.material-icons.mr-2.text-primary table_view
+          = requests_title
+        = simple_form_for :search, url: search_requests_path, method: :post, html: { class: "flex w-full sm:w-auto space-x-2" } do |f|
+          .relative.flex-grow.sm:flex-grow-0
+            %span.material-icons.absolute.left-3.top-2.5.text-gray-400.text-sm search
+            = f.input_field :title, value: title_param, placeholder: "Search by title...", class: "pl-9 pr-4 py-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm w-full sm:w-64 focus:ring-primary focus:border-primary"
+          = f.select :status, options_for_select([["All Statuses", ""]] + Request.statuses.keys.map { |status| [status.underscore.humanize, status] }, status_param), {}, class: "bg-gray-50 border border-gray-300 text-gray-900 text-sm py-2 px-3 focus:ring-primary focus:border-primary"
+          = f.button :submit, "Filter View", class: "flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-colors"
+
+
+      .overflow-x-auto
+        %table.w-full.text-left.border-collapse.text-base
+          %thead
+            %tr.bg-gray-100.text-gray-600.text-base.font-semibold.border-b.border-gray-200
+              %th.p-4.w-32 Ref ID
+              %th.p-4 title
+              %th.p-4 Department
+              %th.p-4 Date Created
+              %th.p-4 Status
+              %th.p-4.text-right Actions
+          %tbody.divide-y.divide-gray-200
+            - @requests.each do |request|
+              - request_date = request.date_submitted
+              - ref_id = "REQ-#{request_date&.year || Time.current.year}-#{request.id.to_s.rjust(3, '0')}"
+              - badge_classes = status_styles.fetch(request.status, "bg-gray-100 text-gray-800 border-gray-300")
+              - badge_label = status_labels.fetch(request.status, request.status.to_s.underscore.humanize)
+              %tr.hover:bg-gray-50.transition-colors.group
+                %td.p-4.text-base.font-medium.text-primary
+                  = link_to ref_id, request_path(request), class: "hover:underline"
+                %td.p-4.text-base.text-gray-900.font-medium= sanitize request.title
+                %td.p-4.text-base.text-gray-600= request.department_name.presence || "Not provided"
+                %td.p-4.text-base.text-gray-600= request_date&.strftime("%b %d, %Y") || "Not provided"
+                %td.p-4
+                  %span{ class: "inline-flex items-center px-2.5 py-0.5 text-sm font-medium border #{badge_classes}" }= badge_label
+                %td.p-4.text-right.whitespace-nowrap
+                  .flex.justify-end.items-center.gap-1
+                    = link_to request_path(request), class: "text-gray-400 hover:text-primary p-2", title: "View" do
+                      %span.material-icons.text-2xl visibility
+                    - if can?(:manage, Request) && request.procurement_member.present?
+                      - if !request.triage.present?
+                        = link_to new_request_triage_path(request), class: "text-gray-400 hover:text-primary p-2", title: "Start Triage" do
+                          %span.material-icons-outlined.text-2xl fact_check
+                      - elsif !request.agreement.present? && request.triage.date_completed.present?
+                        = link_to new_request_agreement_path(request), class: "text-gray-400 hover:text-primary p-2", title: "Add Agreement" do
+                          %span.material-icons-outlined.text-2xl handshake
+                      - elsif !request.contract.present? && request.triage.date_completed.present?
+                        = link_to new_request_contract_path(request), class: "text-gray-400 hover:text-primary p-2", title: "Record Contract" do
+                          %span.material-icons-outlined.text-2xl note_add
+                    - elsif can?(:manage, Request)
+                      = link_to edit_request_path(request), class: "text-gray-400 hover:text-primary p-2", title: "Add Procurement Member" do
+                        %span.material-icons-outlined.text-2xl person_add
+                    - if can?(:edit, request)
+                      = link_to edit_request_path(request), class: "text-gray-400 hover:text-primary p-2", title: "Edit" do
+                        %span.material-icons.text-2xl edit
+                    - if can?(:destroy, request)
+                      = link_to request_path(request), method: :delete, data: { confirm: "Are you sure you want to delete this request? This action cannot be undone." }, class: "text-gray-400 hover:text-red-600 p-2", title: "Delete" do
+                        %span.material-icons.text-2xl delete
+
+      .p-4.border-t.border-border-light.flex.items-center.justify-between
+        - start_result = (@page_number * 10) + 1
+        - end_result = [(@page_number * 10) + @requests.size, total_results].min
+        %p.text-sm.text-gray-600
+          Showing
+          %span.font-medium= total_results.zero? ? 0 : start_result
+          to
+          %span.font-medium= end_result
+          of
+          %span.font-medium= total_results
+          results
+        %nav.inline-flex.-space-x-px{ aria: { label: "Pagination" } }
+          = link_to pagination_url_for.call(@page_number - 1), method: pagination_method, class: "relative inline-flex items-center px-2 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 #{'pointer-events-none opacity-50' if @page_number <= 0}" do
+            %span.sr-only Previous
+            %span.material-icons.text-sm chevron_left
+          = link_to "#{@page_number + 1}", pagination_url_for.call(@page_number), method: pagination_method, class: "relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-primary hover:bg-gray-50 font-bold border-b-2 border-b-primary"
+          = link_to pagination_url_for.call(@page_number + 1), method: pagination_method, class: "relative inline-flex items-center px-2 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50" do
+            %span.sr-only Next
+            %span.material-icons.text-sm chevron_right
+
+    .mt-8.pt-6.border-t.border-gray-200.flex.flex-col.md:flex-row.justify-between.text-xs.text-gray-500
+      %div.mb-4.md:mb-0
+        %p= "\u00A9 #{Time.current.year} The University of Sheffield"
+
+    
+- else
+  .card
+    .card-header.d-flex.align-items-center
+      %span Listing Requests
+      = simple_form_for :search, url: search_requests_path, method: :post do |f|
+        = f.input :status, as: :select, collection: Request.statuses.keys
+        = f.input :title
+        = f.submit "Search"
+      = link_to "Reset", requests_path
+
+    %table.table{ style: "font-size: 1.05rem;" }
+      %thead
+        %tr
+          %th Id
+          %th title
+          %th Status
+          %th Requester Id
+          %th Requester Name
+          %th Procurement Team Id
+          %th Procurement Team Name
+          %th Actions
+      %tbody
+        - @requests.each do |request|
+          %tr[request]
+            %td= request.id
+            %td= sanitize request.title
+            %td= request.status
+            %td= request.requester_id
+            %td= [request.requester&.forename, request.requester&.surname].compact.join(" ")
+            - if request.procurement_team_id.nil?
+              %td Not defined
+              %td Not defined
+            - else
+              %td= request.procurement_team_id
+              %td= [request.procurement_member&.forename, request.procurement_member&.surname].compact.join(" ")
+            %td
+              .btn-toolbar.float-end.d-flex.flex-nowrap
+                = link_to "Show", request, class: "btn btn-outline-secondary btn-md text-nowrap"
+                - if can?(:edit, Request)
+                  = link_to "Edit", edit_request_path(request), class: "btn btn-outline-secondary ms-1 btn-md text-nowrap"
+                - if can?(:destroy, Request)
+                  = link_to "Destroy", request, method: :delete, data: { confirm: "Are you sure you want to delete this request? This action cannot be undone." }, class: "btn btn-outline-danger ms-1 btn-md text-nowrap"
+    .card
+      = link_to "Next Page", requests_path(page: @page_number + 1)
+      = link_to "Previous Page", requests_path(page: @page_number - 1)

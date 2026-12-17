@@ -1,0 +1,106 @@
+- content_for :title, 'Login - Procurement System | University of Sheffield'
+- content_for :hide_chrome, true
+- content_for :body_class, 'bg-white font-sans text-gray-900 min-h-screen flex flex-col'
+- content_for :head do
+  %script{ src: "https://cdn.tailwindcss.com?plugins=forms,typography" }
+  %link{ href: "https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700;900&family=Open+Sans:wght@300;400;600;700&display=swap", rel: "stylesheet" }
+  %link{ href: "https://fonts.googleapis.com/icon?family=Material+Icons+Outlined", rel: "stylesheet" }
+  :javascript
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#440099",
+            "primary-hover": "#350075",
+            "background-light": "#F8F8F8",
+            "background-dark": "#121212",
+            "surface-light": "#FFFFFF",
+            "surface-dark": "#1E1E1E",
+            "border-light": "#E5E7EB",
+            "border-dark": "#374151"
+          },
+          fontFamily: {
+            display: ["Merriweather", "serif"],
+            sans: ["Open Sans", "sans-serif"]
+          },
+          borderRadius: {
+            DEFAULT: "4px"
+          }
+        }
+      }
+    };
+
+%header.w-full.bg-white.border-b.border-border-light.py-4.shadow-sm
+  .container.mx-auto.px-6.flex.justify-between.items-center
+    .flex.items-center.space-x-4
+      .flex.items-center.space-x-2
+        %img.h-12.w-auto{ alt: "University of Sheffield Logo", src: "https://static.wikia.nocookie.net/logopedia/images/1/1e/University_of_Sheffield_2022_S.svg/revision/latest/scale-to-width-down/250?cb=20221112201046" }
+      .h-8.w-px.bg-gray-300.mx-4.hidden.sm:block
+      %span.text-sm.font-semibold.tracking-wide.text-gray-700.uppercase.hidden.sm:block
+        Procurement & Lifecycle Management
+
+%main.flex-grow.flex.items-center.justify-center.p-6.relative.overflow-hidden
+  .absolute.inset-0.z-0.opacity-5.pointer-events-none
+    .absolute.-top-24.-right-24.w-96.h-96.bg-primary.rounded-full.blur-3xl
+    %div{ class: 'absolute top-1/2 -left-24 w-72 h-72 bg-blue-500 rounded-full blur-3xl' }
+  .relative.z-10.w-full.max-w-md.bg-white.shadow-xl.rounded-lg.border.border-border-light.overflow-hidden
+    %div{ class: 'bg-gray-50 border-b border-border-light px-8 py-6 text-center' }
+      %h1.font-display.text-2xl.font-bold.text-gray-900.mb-2 Sign in
+      %p.text-sm.text-gray-700 Access the Procurement Portal
+    .px-8.py-8.space-y-6
+      .space-y-4
+        = link_to university_sso_path, class: 'w-full flex justify-center items-center gap-3 px-4 py-3 border border-transparent text-sm font-medium rounded shadow-sm text-white bg-[#440099] hover:bg-[#350075] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors' do
+          %span.material-icons-outlined.text-xl
+            lock
+          Log in with University SSO
+        %p.text-xs.text-center.text-gray-600
+          Staff and students should use their standard university credentials via Single Sign-On.
+      .relative
+        .absolute.inset-0.flex.items-center
+          .w-full.border-t.border-gray-300
+        .relative.flex.justify-center.text-sm
+          %span.px-2.bg-white.text-gray-600
+            Or sign in with email
+      - if flash.present?
+        .space-y-2
+          - flash.each do |message_type, message|
+            - next unless message_type == 'alert' || message_type == 'notice'
+            - next if message.blank?
+            - flash_classes = message_type == 'notice' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-800'
+            .rounded-md.border.px-4.py-3.text-sm{ class: flash_classes }= message
+      = form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: 'space-y-5' }) do |f|
+        %div
+          = f.label :email, 'Email address', class: 'block text-sm font-medium text-gray-800'
+          .mt-1.relative.rounded-md.shadow-sm
+            .absolute.inset-y-0.left-0.pl-3.flex.items-center.pointer-events-none
+              %span.material-icons-outlined.text-gray-500.text-lg
+                email
+            = f.email_field :email, autofocus: true, required: true, placeholder: 'username@sheffield.ac.uk', class: 'focus:ring-primary focus:border-primary block w-full pl-10 sm:text-sm border-gray-300 rounded-md bg-white text-gray-900 placeholder-gray-500 py-2.5'
+          %p.mt-1.text-xs.text-gray-600 Must be a valid @sheffield.ac.uk address for internal staff.
+        %div
+          = f.label :password, class: 'block text-sm font-medium text-gray-800'
+          .mt-1.relative.rounded-md.shadow-sm
+            .absolute.inset-y-0.left-0.pl-3.flex.items-center.pointer-events-none
+              %span.material-icons-outlined.text-gray-500.text-lg
+                vpn_key
+            = f.password_field :password, required: true, placeholder: '••••••••', id: 'login_password', class: 'focus:ring-primary focus:border-primary block w-full pl-10 pr-10 sm:text-sm border-gray-300 rounded-md bg-white text-gray-900 placeholder-gray-500 py-2.5'
+            %button{ type: "button", class: 'absolute inset-y-0 right-0 pr-3 flex items-center', onclick: "const input = document.getElementById('login_password'); const icon = this.querySelector('span'); if (input.type === 'password') { input.type = 'text'; icon.textContent = 'visibility_off'; } else { input.type = 'password'; icon.textContent = 'visibility'; }" }
+              %span.material-icons-outlined.text-gray-500.text-lg.hover:text-gray-700
+                visibility
+        .flex.items-center.justify-between
+          .flex.items-center
+            - if devise_mapping.rememberable?
+              = f.check_box :remember_me, class: 'h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded'
+              = f.label :remember_me, 'Remember me', class: 'ml-2 block text-sm text-gray-800'
+        %div
+          = f.submit 'Sign in', class: 'w-full flex justify-center py-2.5 px-4 border border-[#440099] shadow-sm text-sm font-semibold rounded-md text-white bg-[#440099] hover:bg-[#350075] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors'
+    %div{ class: 'bg-gray-50 px-8 py-4 border-t border-border-light flex justify-center items-center text-xs text-gray-600' }
+      %span © 2026 University of Sheffield
+  .absolute.bottom-6.w-full.text-center
+    %nav.flex.justify-center.space-x-6.text-xs.text-gray-600
+      = link_to '#', class: 'hover:underline hover:text-gray-900' do
+        System Status
+      = link_to '#', class: 'hover:underline hover:text-gray-900' do
+        Accessibility
+      = link_to '#', class: 'hover:underline hover:text-gray-900' do
+        Contact IT Support

@@ -1,0 +1,27 @@
+unishef: &unishef
+  host: adldap.shef.ac.uk
+  port: 636
+  base: DC=shefuniad,DC=shef,DC=ac,DC=uk
+  ssl: true
+  attribute: sAMAccountName
+  username: <%= ENV.fetch("LDAP_USERNAME", nil) %>
+  password: <%= ENV.fetch("LDAP_PASSWORD", nil) %>
+
+development:
+  <<: *unishef
+
+test:
+  host: localhost
+  port: 1389
+  attribute: uid
+  base: ou=Users
+  ssl: false
+
+qa:
+  <<: *unishef
+
+demo:
+  <<: *unishef
+
+production:
+  <<: *unishef

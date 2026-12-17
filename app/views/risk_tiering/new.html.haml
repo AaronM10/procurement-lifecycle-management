@@ -1,0 +1,101 @@
+- content_for :title, 'Risk Tiering'
+
+.uos-request-page
+  .uos-request-shell
+    %nav.uos-breadcrumbs{ aria: { label: 'breadcrumb' } }
+      %ol
+        %li= link_to 'Requests', requests_path
+        - if @request.present?
+          %li= link_to "REQ-#{(@request.date_submitted || Time.current).year}-#{@request.id.to_s.rjust(3, '0')}", request_path(@request)
+          %li= link_to 'Triage', @triage_path
+        %li Risk Tiering
+
+    .uos-page-heading
+      %div
+        %h2 Risk Tiering
+        %p.uos-ref Use the highest risk score to calculate the estimated triage tier.
+
+    - if @risk_tier
+      .uos-warning
+        %i.bi.bi-check-circle-fill
+        %p
+          %strong Result:
+          = @risk_tier
+      .uos-actions
+        - if @request.present?
+          = link_to 'Calculate Again', risk_tiering_path(request_id: @request.id), class: 'btn uos-btn uos-btn-secondary'
+          = link_to 'Back to Triage with This Tier', @triage_path, class: 'btn uos-btn uos-btn-primary'
+        - else
+          = link_to 'Calculate Again', risk_tiering_path, class: 'btn uos-btn uos-btn-secondary'
+    - else
+      = form_with url: risk_tiering_path, method: :post, local: true, html: { class: 'uos-request-form', novalidate: true } do |form|
+        = hidden_field_tag :request_id, @request.id if @request.present?
+
+        .uos-form-card
+          .uos-form-card-header
+            %h3
+              %span.uos-step-badge 1
+              Data Security
+          .uos-form-card-body
+            %p.uos-risk-tiering-copy Via the contract, the vendor or its agents will have:
+            = render 'risk_tiering/risk_option_group',
+              form: form,
+              field: :data_security,
+              options: [['1', 'Very Low', 'No access to, storage of, or processing of any university data.'], ['2', 'Low', 'Access to non-sensitive, publicly available information only.'], ['3', 'Medium', 'Access to non-sensitive, private university data such as internal-use data or directory information.'], ['4', 'High', 'Access to or processing of sensitive data where full GDPR/PCI-DSS compliance is required and documented.'], ['5', 'Very High', 'Access to or processing of highly sensitive special characteristic data, such as medical records or financial account numbers.']]
+
+        .uos-form-card
+          .uos-form-card-header
+            %h3
+              %span.uos-step-badge 2
+              Business Continuity
+          .uos-form-card-body
+            %p.uos-risk-tiering-copy Consider reliance on the vendor for priority activity, especially where they are a single point of failure.
+            = render 'risk_tiering/risk_option_group',
+              form: form,
+              field: :business_continuity,
+              options: [['1', 'Very Low', 'The service is non-essential; alternatives are readily available with no operational disruption.'], ['2', 'Low', 'The service is useful but not critical; short disruption would have minimal impact.'], ['3', 'Medium', 'The service is important but not a single point of failure; disruption would inconvenience but not halt critical operations.'], ['4', 'High', 'The service is critical to a key university function; disruption would cause significant operational impact and complex recovery.'], ['5', 'Very High', 'The vendor is a single point of failure for a mission-critical service with no immediate alternative.']]
+
+        .uos-form-card
+          .uos-form-card-header
+            %h3
+              %span.uos-step-badge 3
+              Reputational Risk
+          .uos-form-card-body
+            %p.uos-risk-tiering-copy Consider potential public, legal, student, donor, alumni, research, partnership, fraud, service outage, data breach, labour, environmental, or political impact.
+            = render 'risk_tiering/risk_option_group',
+              form: form,
+              field: :reputational_risk,
+              options: [['1', 'Very Low', 'No significant negative news or legal issues.'], ['2', 'Low', 'Minor negative feedback or small customer service issues that are not widely publicised.'], ['3', 'Medium', 'Negative news, events, or complaints that could become public knowledge.'], ['4', 'High', 'Significant damage, legal disputes, or public complaints that could damage the University by association.'], ['5', 'Very High', 'Widely publicised damage, public protests, legal challenges, or outcomes that could prevent the University operating.']]
+
+        .uos-form-card
+          .uos-form-card-header
+            %h3
+              %span.uos-step-badge 4
+              Responsible Procurement
+          .uos-form-card-body
+            %p.uos-risk-tiering-copy Use the Responsible Procurement risk identification tool to determine the commodity risk rating.
+            = render 'risk_tiering/risk_option_group',
+              form: form,
+              field: :responsible_procurement,
+              options: [['1', 'Very Low', 'The Commodity Risk Rating is 1.'], ['2', 'Low', 'The Commodity Risk Rating is 2.'], ['3', 'Medium', 'The Commodity Risk Rating is 3.'], ['4', 'High', 'The Commodity Risk Rating is 4.'], ['5', 'Very High', 'The Commodity Risk Rating is 5.']]
+
+        .uos-form-card
+          .uos-form-card-header
+            %h3
+              %span.uos-step-badge 5
+              Financial Viability
+          .uos-form-card-body
+            %p.uos-risk-tiering-copy For UK vendors, use the current Creditsafe rating. For non-UK vendors, make a sensible appraisal using the country-specific report.
+            = render 'risk_tiering/risk_option_group',
+              form: form,
+              field: :financial_viability,
+              options: [['1', 'Very Low', 'Creditsafe rating is between 81 and 100.'], ['2', 'Low', 'Creditsafe rating is between 61 and 80.'], ['3', 'Medium', 'Creditsafe rating is between 41 and 60.'], ['4', 'High', 'Creditsafe rating is between 21 and 40.'], ['5', 'Very High', 'Creditsafe rating is between 0 and 20, or Creditsafe cannot rate due to non-trading, insolvency, or similar.']]
+
+        .uos-actions
+          - if @request.present?
+            = link_to 'Back to Triage', @triage_path, class: 'btn uos-btn uos-btn-secondary'
+          - else
+            = link_to 'Back to Requests', requests_path, class: 'btn uos-btn uos-btn-secondary'
+          %button.btn.uos-btn.uos-btn-primary{ type: 'submit' }
+            Calculate Risk Tier
+            %i.bi.bi-calculator

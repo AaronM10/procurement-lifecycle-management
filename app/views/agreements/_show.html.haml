@@ -1,0 +1,42 @@
+- agreement_record = local_assigns[:agreement] || @agreement
+- request_record = local_assigns[:request] || @request || agreement_record&.request
+- workflow_secondary_button_class = "inline-flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-all hover:-translate-y-px hover:bg-gray-50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#440099] focus:ring-offset-2"
+- workflow_danger_button_class = "inline-flex items-center justify-center gap-2 rounded-md border border-red-200 bg-white px-3.5 py-2 text-sm font-semibold text-red-700 shadow-sm transition-all hover:-translate-y-px hover:bg-red-50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+
+- if agreement_record.present?
+  .space-y-4
+    .rounded.border.border-border-light.overflow-hidden
+      .px-4.py-3.bg-gray-50.border-b.border-border-light
+        %h4.text-sm.font-semibold.text-gray-900 Agreement details
+
+      .p-4.grid.grid-cols-1.md:grid-cols-2.gap-4
+        %div
+          %p.text-xs.uppercase.tracking-wide.text-gray-500 Approved by Requester
+          %p.text-sm.font-medium.text-gray-900.mt-1= agreement_record.approved_by_requester ? "Yes" : "No"
+        %div
+          %p.text-xs.uppercase.tracking-wide.text-gray-500 Budget
+          %p.text-sm.font-medium.text-gray-900.mt-1= format_currency(agreement_record.budget)
+        %div
+          %p.text-xs.uppercase.tracking-wide.text-gray-500 Date Agreed
+          %p.text-sm.font-medium.text-gray-900.mt-1= agreement_record.date_agreed&.strftime("%b %d, %Y") || "Not provided"
+        %div
+          %p.text-xs.uppercase.tracking-wide.text-gray-500 Procurement Route
+          %p.text-sm.font-medium.text-gray-900.mt-1= agreement_record.procurement_route
+        %div
+          %p.text-xs.uppercase.tracking-wide.text-gray-500 Timeline Start
+          %p.text-sm.font-medium.text-gray-900.mt-1= agreement_record.timeline_start&.strftime("%b %d, %Y") || "Not provided"
+        %div
+          %p.text-xs.uppercase.tracking-wide.text-gray-500 Timeline End
+          %p.text-sm.font-medium.text-gray-900.mt-1= agreement_record.timeline_end&.strftime("%b %d, %Y") || "Not provided"
+        .md:col-span-2
+          %p.text-xs.uppercase.tracking-wide.text-gray-500 Risks
+          %p.text-sm.text-gray-800.mt-1= sanitize(agreement_record.risks.presence || "Not provided")
+
+    - if request_record.present?
+      .flex.flex-wrap.items-center.gap-2
+        = link_to edit_request_agreement_path(request_record), class: workflow_secondary_button_class do
+          %span.material-icons-outlined.text-base edit
+          Edit Agreement
+        = link_to request_agreement_path(request_record), method: :delete, data: { confirm: "Are you sure you want to delete this agreement? This action cannot be undone." }, class: workflow_danger_button_class do
+          %span.material-icons-outlined.text-base delete
+          Destroy Agreement

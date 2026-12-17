@@ -1,0 +1,14 @@
+- content_for :title, "New Vendor"
+
+.uos-request-page
+  .uos-request-shell
+    %nav.uos-breadcrumbs{ aria: { label: "breadcrumb" } }
+      %ol
+        %li= link_to "Home", root_path
+        %li= link_to "Vendors", vendors_path
+        %li New Vendor
+
+    .uos-page-heading
+      %h2 New Vendor
+
+    = render "form", submit_label: "Create Vendor", cancel_label: "Cancel", cancel_path: vendors_path

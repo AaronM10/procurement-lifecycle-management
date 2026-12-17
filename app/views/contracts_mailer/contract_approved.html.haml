@@ -1,0 +1,33 @@
+%h1 Contract Approved!
+
+%p
+  Hello #{@request.requester.forename},
+
+%p
+  Great news! The contract for your request has been formally approved and is now ready for the next stages of the procurement lifecycle.
+
+%div{style: "background-color: #f9f9f9; padding: 15px; border-left: 4px solid #440099; margin: 20px 0;"}
+  %p
+    %strong Request ID:
+    = @request.id
+  %p
+    %strong Title:
+    = @request.title
+  %p
+    %strong Final Status:
+    = @request.status
+  %p
+    %strong Procurement Lead:
+    = @request.procurement_member&.forename || "Unassigned"
+
+%p
+  You can view the signed contract and any associated documents by clicking the button below.
+
+%p
+  = link_to "View Approved Contract", @url, style: "display: inline-block; padding: 10px 20px; background-color: #440099; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;"
+
+%hr
+
+%p
+  %small
+    This is an automated notification. If you have questions regarding the contract terms, please reach out to your assigned Procurement Lead.

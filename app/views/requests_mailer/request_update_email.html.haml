@@ -1,0 +1,41 @@
+%h1 Request Updated
+
+%p
+  Hello #{@requester_name}!
+
+%p
+  The following request has been updated. Please review the changes to ensure the procurement process remains on track.
+
+%div{style: "background-color: #f9f9f9; padding: 15px; border-left: 4px solid  #440099; margin: 20px 0;"}
+  %p
+    %strong Request ID:
+    = @request.id
+  %p
+    %strong Title:
+    = @request.title
+  %p
+    %strong Updated By:
+    = @requester_name
+  %p
+    %strong Current Status:
+    = @request.status.titleize
+  %p
+    %strong Risk Tier:
+    = @request.previous_tier.presence || "Unassigned"
+  %p
+    %strong Assigned To:
+    = @procurement_member_name
+
+%p
+  %strong Latest Key Information:
+  %br
+  = @request.key_information
+
+%p
+  = link_to "View Updated Request", @url, style: "display: inline-block; padding: 10px 20px; background-color:  #440099;color: white; text-decoration: none; border-radius: 4px; font-weight: bold;"
+
+%hr
+
+%p
+  %small
+    You are receiving this because you are an admin or a member of the procurement team.

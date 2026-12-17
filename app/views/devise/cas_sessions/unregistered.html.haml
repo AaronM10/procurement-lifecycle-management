@@ -1,0 +1,7 @@
+- content_for :title, 'University SSO Account Not Allowed'
+- content_for :hide_chrome, true
+
+.container.py-5
+  .alert.alert-warning
+    Your University account authenticated successfully, but this application could not create or find a matching local account.
+  = link_to 'Back to sign in', new_user_session_path, class: 'btn btn-primary'

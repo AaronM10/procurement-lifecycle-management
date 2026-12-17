@@ -1,0 +1,157 @@
+- content_for :title, @vendor.name.presence || "Vendor Details"
+- content_for :head do
+  %link{ href: "https://fonts.googleapis.com", rel: "preconnect" }
+  %link{ href: "https://fonts.gstatic.com", rel: "preconnect", crossorigin: "" }
+  %link{ href: "https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap", rel: "stylesheet" }
+  %link{ href: "https://fonts.googleapis.com/icon?family=Material+Icons+Outlined", rel: "stylesheet" }
+  %script{ src: "https://cdn.tailwindcss.com?plugins=forms,typography" }
+  :javascript
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#440099",
+            "primary-dark": "#310070",
+            secondary: "#0091FF",
+            accent: "#C80050",
+            "background-light": "#F2F5F8",
+            "background-dark": "#111827",
+            "surface-light": "#FFFFFF",
+            "surface-dark": "#1F2937",
+            "border-light": "#E5E7EB",
+            "border-dark": "#374151"
+          },
+          fontFamily: {
+            sans: ['"Source Sans Pro"', "sans-serif"],
+            display: ['"Playfair Display"', "serif"]
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem"
+          }
+        }
+      }
+    };
+  :css
+    .request-show-page {
+      font-family: "Source Sans Pro", sans-serif;
+    }
+
+- vendor_name = @vendor.name.presence || "Unnamed vendor"
+- ref_id = "VEN-#{@vendor.id.to_s.rjust(4, '0')}"
+- category_label = @vendor.category.to_s.underscore.humanize
+- category_styles = { "IT" => "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200", "FacilitiesAndEstates" => "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200", "ResearchEquipment" => "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200", "CateringEvents" => "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200", "TrainingAndEducation" => "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-200" }
+- category_class = category_styles.fetch(@vendor.category, "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200")
+- contact_available = @vendor.email.present? || @vendor.phone_number.present?
+
+.request-show-page.bg-background-light.dark:bg-background-dark.text-gray-800.dark:text-gray-100.min-h-screen
+  .flex.flex-col.lg:flex-row.gap-6.p-4.md:p-8
+    %aside.hidden.lg:flex.flex-col.w-64.bg-surface-light.dark:bg-surface-dark.border.border-border-light.dark:border-border-dark.h-fit
+      .p-4.border-b.border-border-light.dark:border-border-dark
+        = link_to vendors_path, class: "w-full bg-primary hover:bg-primary-dark text-white font-medium py-2 px-4 rounded shadow transition-colors flex items-center justify-center gap-2" do
+          %span.material-icons-outlined.text-sm store
+          Vendors
+      %nav.flex-1.py-4
+        %ul.space-y-1.px-2
+          %li
+            = link_to new_vendor_path, class: "flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700" do
+              %span.material-icons-outlined.text-gray-500.dark:text-gray-400 add
+              New Vendor
+          %li
+            %div.flex.items-center.gap-3.px-3.py-2.text-sm.text-gray-600.dark:text-gray-300
+              %span.material-icons-outlined.text-gray-500.dark:text-gray-400 category
+              Category:
+              %span{ class: "px-2 py-0.5 rounded-full text-xs font-medium #{category_class}" }= category_label
+
+    %main.flex-1
+      .max-w-6xl.mx-auto.grid.grid-cols-1.lg:grid-cols-3.gap-6
+        .lg:col-span-2.space-y-6
+          .flex.flex-col.sm:flex-row.sm:items-center.justify-between.gap-4
+            %div
+              .flex.items-center.gap-2.text-sm.text-gray-500.dark:text-gray-400.mb-1
+                = link_to "Vendors", vendors_path, class: "hover:underline"
+                %span.material-icons-outlined.text-xs chevron_right
+                %span= ref_id
+              %h1.text-2xl.font-bold.text-gray-900.dark:text-white.font-display= vendor_name
+            .flex.flex-wrap.gap-2
+              = link_to "javascript:window.print()", class: "px-4 py-2 bg-white dark:bg-surface-dark border border-gray-300 dark:border-gray-600 rounded text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 shadow-sm flex items-center gap-2" do
+                %span.material-icons-outlined.text-sm print
+                Print
+              = link_to edit_vendor_path(@vendor), class: "px-4 py-2 bg-white dark:bg-surface-dark border border-gray-300 dark:border-gray-600 rounded text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 shadow-sm" do
+                Edit Vendor
+              = link_to vendor_path(@vendor), method: :delete, data: { confirm: "Are you sure you want to delete this vendor? This action cannot be undone." }, class: "px-4 py-2 bg-white dark:bg-surface-dark border border-gray-300 dark:border-gray-600 rounded text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 shadow-sm" do
+                Delete Vendor
+
+          - unless contact_available
+            %div{ class: "bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-4 rounded-r shadow-sm" }
+              .flex
+                .flex-shrink-0
+                  %span.material-icons-outlined.text-amber-500 info
+                .ml-3
+                  %h3.text-sm.font-medium.text-amber-800.dark:text-amber-200 Contact Missing
+                  .mt-2.text-sm.text-amber-700.dark:text-amber-300
+                    %p Add an email address or phone number before using this vendor in procurement workflows.
+
+          .bg-surface-light.dark:bg-surface-dark.rounded-lg.shadow-sm.border.border-border-light.dark:border-border-dark.overflow-hidden
+            %div{ class: "px-6 py-4 border-b border-border-light dark:border-border-dark bg-gray-50/50 dark:bg-gray-800/50 flex justify-between items-center" }
+              %h2.text-lg.font-semibold.text-gray-900.dark:text-white Vendor Overview
+              %span{ class: "px-2.5 py-0.5 rounded-full text-xs font-medium #{category_class}" }= category_label
+            .p-6.grid.grid-cols-1.md:grid-cols-2.gap-6
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Vendor ID
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= ref_id
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Category
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= category_label
+              %div.md:col-span-2
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Description
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.leading-relaxed= @vendor.description.presence || "Not provided"
+
+          .bg-surface-light.dark:bg-surface-dark.rounded-lg.shadow-sm.border.border-border-light.dark:border-border-dark.p-6
+            %h2.text-lg.font-semibold.text-gray-900.dark:text-white.mb-4 Contact Details
+            .grid.grid-cols-1.md:grid-cols-2.gap-6
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Email
+                - if @vendor.email.present?
+                  = mail_to @vendor.email, @vendor.email, class: "mt-1 inline-block text-sm text-primary dark:text-indigo-400 font-medium hover:underline"
+                - else
+                  %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium Not provided
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Phone Number
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= Phonelib.parse(@vendor.phone_number).full_international || "Not provided"
+              %div.md:col-span-2
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Address
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.leading-relaxed= @vendor.address.presence || "Not provided"
+
+        .space-y-6
+          .bg-surface-light.dark:bg-surface-dark.rounded-lg.shadow-sm.border.border-border-light.dark:border-border-dark.p-6
+            %h3.text-base.font-semibold.text-gray-900.dark:text-white.mb-6 Vendor Record
+            .relative.pl-4
+              .absolute.top-0.left-6.h-full.w-0.5.bg-gray-200.dark:bg-gray-700.-z-10
+              %ul.space-y-8
+                %li.relative.flex.gap-4
+                  .flex-shrink-0.h-4.w-4.rounded-full.bg-green-500.border-2.border-white.dark:border-surface-dark.mt-1.5.z-10
+                  %div
+                    %p.text-sm.font-medium.text-gray-900.dark:text-white Created
+                    %p.text-xs.text-gray-500.dark:text-gray-400= ref_id
+                %li.relative.flex.gap-4
+                  .flex-shrink-0.h-4.w-4.rounded-full.bg-amber-500.border-2.border-white.dark:border-surface-dark.mt-1.5.z-10
+                  %div
+                    %p.text-sm.font-bold.text-amber-600.dark:text-amber-400 Current Category
+                    %p.text-xs.font-medium.text-amber-600.dark:text-amber-400.mt-1= category_label
+
+          .bg-surface-light.dark:bg-surface-dark.rounded-lg.shadow-sm.border.border-border-light.dark:border-border-dark.p-6
+            %h3.text-sm.font-semibold.text-gray-500.dark:text-gray-400.uppercase.tracking-wider.mb-4 Supplier Contact
+            %ul.space-y-4
+              %li.flex.items-center.gap-3
+                .h-8.w-8.rounded-full.bg-gray-200.dark:bg-gray-700.flex.items-center.justify-center.text-xs.text-gray-600.dark:text-gray-300
+                  VN
+                %div
+                  %p.text-sm.font-medium.text-gray-900.dark:text-white= vendor_name
+                  %p.text-xs.text-gray-500.dark:text-gray-400 Vendor
+              %li.flex.items-center.gap-3
+                .h-8.w-8.rounded-full.bg-gray-200.dark:bg-gray-700.flex.items-center.justify-center.text-xs.text-gray-600.dark:text-gray-300
+                  CT
+                %div
+                  %p.text-sm.font-medium.text-gray-900.dark:text-white= contact_available ? "Contact available" : "Contact missing"
+                  %p.text-xs.text-gray-500.dark:text-gray-400 Supplier contact status

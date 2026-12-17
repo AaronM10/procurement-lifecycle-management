@@ -1,0 +1,91 @@
+!!!
+%html{ lang: 'en-GB' }
+  %head
+    %meta{ :'http-equiv' => "content-type", content: "text/html; charset=utf-8" }
+    %meta{ :'http-equiv' => 'X-UA-Compatible', content: 'IE=edge' }
+    %meta{ name: "viewport", content: "width=device-width, initial-scale=1.0, shrink-to-fit=no" }
+
+    - if content_for(:description)
+      %meta{ content: content_for(:description), name: 'description' }
+
+    %title= content_for?(:title) ? content_for(:title) : 'Project'
+
+    = csrf_meta_tags
+    = csp_meta_tag
+
+    = capybara_lockstep if defined?(Capybara::Lockstep)
+
+    :javascript
+      (function() {
+        try {
+          if (window.localStorage.getItem("dashboardSidebarCollapsed") === "true") {
+            document.documentElement.classList.add("dashboard-sidebar-collapsed");
+          }
+        } catch (error) {}
+      })();
+
+    = stylesheet_pack_tag 'styles', media: 'all'
+    = javascript_pack_tag 'application'
+    - if user_signed_in? && (current_user.role_admin? || current_user.role_procurement? || current_user.role_requester?) && !content_for?(:hide_chrome)
+      %link{ href: "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700;800;900&family=Inter:wght@400;500;600&display=swap", rel: "stylesheet" }
+      %link{ href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap", rel: "stylesheet" }
+    = yield :head
+
+  %body{ class: content_for(:body_class) }
+    - use_dashboard_chrome = user_signed_in? && (current_user.role_admin? || current_user.role_procurement? || current_user.role_requester?) && !content_for?(:hide_chrome)
+    - if use_dashboard_chrome
+      = render "dashboard/navbar"
+    - elsif !content_for?(:hide_chrome)
+      %header.navbar.navbar-expand-lg.bg-light.mb-3
+        .container-fluid
+          = link_to root_path, class: 'navbar-brand' do
+            = image_pack_tag 'images/logo.png', height: 40
+          %button.navbar-toggler{ type: :button, data: { bs_toggle: :collapse, bs_target: '#navbar-content' }, aria: { controls: 'navbar-content', expanded: 'false', label: 'Toggle navigation' } }
+            %span.navbar-toggler-icon
+          #navbar-content.navbar-collapse.collapse
+            %nav.navbar-nav
+              = link_to '/', class: 'active nav-link' do
+                %i.bi-house-fill
+                Home
+              - if user_signed_in?
+                = link_to dashboard_path, class: 'nav-link' do
+                  Dashboard
+          .ms-auto.d-flex.align-items-center.gap-3
+            - if user_signed_in?
+              .navbar-text= current_user.email
+              = link_to destroy_user_session_path, method: :delete, class: 'nav-link' do
+                Log out
+            - else
+              = link_to new_user_session_path, class: 'nav-link' do
+                Log in
+
+    - if use_dashboard_chrome
+      %main.dashboard-main
+        - if flash.present?
+          .flash-messages
+            - flash.each do |message_type, message|
+              - next unless message_type == 'alert' || message_type == 'notice'
+              - next if message.blank?
+              .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }= message
+        = yield
+    - else
+      - if flash.present? && !content_for?(:hide_chrome)
+        - flash_container_class = content_for?(:hide_chrome) ? '' : 'container-fluid'
+        %div{ class: [flash_container_class, 'flash-messages'].reject(&:blank?).join(' ') }
+          - flash.each do |message_type, message|
+            - next unless message_type == 'alert' || message_type == 'notice'
+            - next if message.blank?
+            .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }= message
+
+      %main
+        - if content_for?(:hide_chrome)
+          = yield
+        - else
+          .container-fluid
+            = yield
+
+    - unless content_for?(:hide_chrome) || use_dashboard_chrome
+      %footer
+        .container-fluid
+          .d-flex.p-3
+            Footer text

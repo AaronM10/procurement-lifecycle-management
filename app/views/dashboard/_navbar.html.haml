@@ -1,0 +1,51 @@
+- current_dashboard_path = current_user.role_admin? ? admin_dashboard_path : (current_user.role_procurement? ? procurement_dashboard_path : requests_path)
+- nav_items = []
+- if current_user.role_requester?
+  - nav_items = [{ label: "My Requests", icon: "list_alt", path: requests_path }]
+- else
+  - nav_items = [{ label: "Dashboard", icon: "dashboard", path: current_dashboard_path },
+                  { label: "All Requests", icon: "list_alt", path: requests_path },
+                  { label: "Vendors", icon: "inventory_2", path: vendors_path },
+                  { label: "Contracts", icon: "description", path: contracts_path }]
+  - nav_items << { label: "User Management", icon: "manage_accounts", path: users_path } if current_user.role_admin?
+  - nav_items << { label: "Reports", icon: "bar_chart", path: reports_path }
+
+- content_for :head do
+  %link{ href: "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700;800;900&family=Inter:wght@400;500;600&display=swap", rel: "stylesheet" }
+  %link{ href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap", rel: "stylesheet" }
+
+%aside.dashboard-sidebar{ "aria-label" => "Workspace navigation" }
+  .dashboard-brand
+    .dashboard-brand-mark
+      %img{ alt: "University of Sheffield Logo", src: "https://static.wikia.nocookie.net/logopedia/images/1/1e/University_of_Sheffield_2022_S.svg/revision/latest/scale-to-width-down/250?cb=20221112201046" }
+    .dashboard-brand-copy
+      %h1 OPP portal
+      %p= current_user.role_requester? ? "Request Management" : "Procurement Management"
+    %button#sidebar-toggler.dashboard-sidebar-toggle{ type: "button", "aria-label" => "Collapse sidebar", "aria-expanded" => "true" }
+      %span.material-symbols-outlined menu_open
+
+  %nav.dashboard-nav{ "aria-label" => "Dashboard navigation" }
+    - nav_items.each do |nav_item|
+      - active = current_page?(nav_item[:path])
+      = link_to nav_item[:path], class: ["dashboard-nav-link", ("is-active" if active)].compact.join(" "), title: nav_item[:label] do
+        %span.material-symbols-outlined= nav_item[:icon]
+        %span.dashboard-nav-label= nav_item[:label]
+  - if current_user.role_requester?
+    .dashboard-sidebar-action
+      = link_to new_request_path, class: "dashboard-new-request", title: "New Request" do
+        %span.material-symbols-outlined add
+        %span.dashboard-nav-label New Request
+
+  .dashboard-footer-nav
+    = button_to destroy_user_session_path, method: :delete, class: "dashboard-nav-link dashboard-sign-out", title: "Sign Out" do
+      %span.material-symbols-outlined logout
+      %span.dashboard-nav-label Sign Out
+
+%header.dashboard-topbar
+  .dashboard-topbar-actions
+    .dashboard-profile
+      .dashboard-profile-copy
+        %p= current_user.forename.present? ? "#{current_user.forename} #{current_user.surname}".strip : current_user.email
+        %span= current_user.email
+      .dashboard-profile-avatar{ "aria-hidden" => "true" }
+        = current_user.forename.to_s.first.presence || current_user.email.first.upcase

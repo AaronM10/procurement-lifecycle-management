@@ -1,0 +1,119 @@
+- report_scope_label = current_user.role_procurement? ? "Assigned reporting data" : "System reporting data"
+- selected_source_label = @available_sources.fetch(@selected_source)
+- source_options = @available_sources.map { |value, label| [label, value] }
+- status_options = Request.statuses.keys.map { |status| [status.titleize, status] }
+- requirement_options = Request.requirement_types.keys.map { |requirement_type| [requirement_type.titleize, requirement_type] }
+- department_options = Request::DEPARTMENT_OPTIONS.map { |department| [department, department] }
+- category_options = Vendor.categories.keys.map { |category| [category.titleize, category] }
+- role_options = User::ROLES.values.map { |role| [role, role] }
+- tier_options = [["Tier 1", 1], ["Tier 2", 2], ["Tier 3", 3]]
+- signed_options = [["Signed", true], ["Unsigned", false]]
+- active_filter_count = @report_filters.values.compact.count
+- export_params = request.query_parameters.merge(source: @selected_source, format: :csv)
+
+%section.dashboard-page-header
+  .dashboard-page-heading
+    %p.dashboard-eyebrow= report_scope_label
+    %h1 Reports
+    %span= "#{selected_source_label} selected. #{@report_result[:count]} matching records available."
+
+%section.reports-builder-panel
+  .dashboard-panel-heading
+    %div
+      %p.dashboard-eyebrow Report builder
+      %h2= @report_result[:title]
+    %span.material-symbols-outlined tune
+
+  = form_with url: reports_path, method: :get, local: true, html: { class: "reports-filter-form" } do
+    .reports-filter-grid
+      .reports-field
+        = label_tag :source, "Data Area"
+        = select_tag :source, options_for_select(source_options, @selected_source), class: "reports-input"
+
+      .reports-field.reports-field-wide
+        = label_tag :query, "Keyword"
+        = text_field_tag :query, @report_filters["query"], class: "reports-input", placeholder: "Title, name, email, department"
+
+      - if @selected_source == "requests"
+        .reports-field
+          = label_tag :status, "Status"
+          = select_tag :status, options_for_select([["All statuses", nil]] + status_options, @report_filters["status"]), class: "reports-input"
+        .reports-field
+          = label_tag :requirement_type, "Requirement"
+          = select_tag :requirement_type, options_for_select([["All requirements", nil]] + requirement_options, @report_filters["requirement_type"]), class: "reports-input"
+        .reports-field.reports-field-wide
+          = label_tag :department, "Department"
+          = select_tag :department, options_for_select([["All departments", nil]] + department_options, @report_filters["department"]), class: "reports-input"
+
+      - if @selected_source == "contracts"
+        .reports-field
+          = label_tag :tier, "Tier"
+          = select_tag :tier, options_for_select([["All tiers", nil]] + tier_options, @report_filters["tier"]), class: "reports-input"
+        .reports-field
+          = label_tag :signed, "Signed"
+          = select_tag :signed, options_for_select([["All signing states", nil]] + signed_options, @report_filters["signed"]), class: "reports-input"
+
+      - if @selected_source == "vendors"
+        .reports-field
+          = label_tag :category, "Category"
+          = select_tag :category, options_for_select([["All categories", nil]] + category_options, @report_filters["category"]), class: "reports-input"
+
+      - if @selected_source == "users"
+        .reports-field
+          = label_tag :role, "Role"
+          = select_tag :role, options_for_select([["All roles", nil]] + role_options, @report_filters["role"]), class: "reports-input"
+
+      - if @selected_source.in?(["requests", "contracts"])
+        .reports-field
+          = label_tag :date_from, @selected_source == "contracts" ? "Start From" : "Submitted From"
+          = date_field_tag :date_from, @report_filters["date_from"], class: "reports-input"
+        .reports-field
+          = label_tag :date_to, @selected_source == "contracts" ? "Start To" : "Submitted To"
+          = date_field_tag :date_to, @report_filters["date_to"], class: "reports-input"
+
+    .reports-filter-actions
+      %span.reports-filter-summary= "#{active_filter_count} active #{'filter'.pluralize(active_filter_count)}"
+      .reports-filter-buttons
+        = link_to reports_path(export_params), class: "dashboard-action-button dashboard-action-button-secondary" do
+          %span.material-symbols-outlined file_download
+          Export CSV
+        = link_to reports_path(source: @selected_source), class: "dashboard-action-button dashboard-action-button-secondary" do
+          %span.material-symbols-outlined restart_alt
+          Reset
+        %button.dashboard-action-button.dashboard-action-button-primary{ type: "submit" }
+          %span.material-symbols-outlined filter_alt
+          Apply Filters
+
+%section.reports-results-panel
+  .dashboard-panel-heading
+    %div
+      %p.dashboard-eyebrow= "#{@report_result[:count]} records"
+      %h2 Preview
+    %span.material-symbols-outlined table_view
+
+  - if @report_result[:rows].any?
+    .reports-table-wrapper
+      %table.reports-table
+        %thead
+          %tr
+            - @report_result[:columns].each do |column|
+              %th= column
+            %th Actions
+        %tbody
+          - @report_result[:rows].each do |row|
+            %tr
+              - row[:values].each_with_index do |value, index|
+                %td
+                  - if index.zero?
+                    = link_to value, row[:path], class: "reports-record-link"
+                  - else
+                    = value
+              %td
+                = link_to row[:path], class: "dashboard-mini-button dashboard-mini-button-secondary" do
+                  %span.material-symbols-outlined open_in_new
+                  Open
+  - else
+    .dashboard-empty-state
+      %span.material-symbols-outlined search_off
+      %strong No matching records
+      %span Adjust the selected data area or filters.

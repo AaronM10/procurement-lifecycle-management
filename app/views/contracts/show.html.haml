@@ -1,0 +1,97 @@
+- content_for :head do
+  %script{ src: "https://cdn.tailwindcss.com?plugins=forms,typography" }
+  %link{ href: "https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap", rel: "stylesheet" }
+  %link{ href: "https://fonts.googleapis.com/icon?family=Material+Icons", rel: "stylesheet" }
+  :javascript
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#440099",
+            "primary-hover": "#330077",
+            "background-light": "#F8F8F8",
+            "surface-light": "#FFFFFF",
+            "border-light": "#E5E7EB"
+          },
+          fontFamily: {
+            display: ["'Source Sans Pro'", "sans-serif"],
+            body: ["'Source Sans Pro'", "sans-serif"]
+          },
+          borderRadius: {
+            DEFAULT: "0px",
+            lg: "0px"
+          }
+        }
+      }
+    };
+  :css
+    .contract-page {
+      font-family: 'Source Sans Pro', sans-serif;
+    }
+
+- ref_id = "REQ-#{(@request.date_submitted || Time.current).year}-#{@request.id.to_s.rjust(3, '0')}"
+
+.contract-page.bg-background-light.font-body.min-h-screen.p-4.md:p-8
+  .max-w-5xl.mx-auto
+    .mb-6.text-sm.text-gray-500.flex.items-center
+      = link_to "Requests", requests_path, class: "hover:text-primary"
+      %span.mx-2 /
+      = link_to ref_id, request_path(@request), class: "hover:text-primary"
+      %span.mx-2 /
+      %span.text-gray-800.font-semibold Contract Details
+
+    .bg-surface-light.shadow-sm.border.border-border-light
+      .p-6.border-b.border-border-light.flex.items-start.justify-between.gap-4
+        %div
+          %h1.text-2xl.font-bold.text-gray-900.font-display Contract Details
+          %p.text-sm.text-gray-600.mt-1 Review the contract information for this request.
+        %span{ class: "inline-flex items-center px-2.5 py-0.5 text-xs font-medium border #{ @contract.signed ? 'bg-green-100 text-green-800 border-green-200' : 'bg-blue-100 text-blue-800 border-blue-200' }" }= @contract.signed ? 'Signed' : 'Draft'
+
+      .p-6
+        .space-y-6
+          .grid.grid-cols-1.md:grid-cols-2.gap-6
+            .md:col-span-2
+              %p.text-xs.uppercase.tracking-wide.text-gray-500 Title
+              %p.text-base.text-gray-900.mt-1= @contract.title
+
+            .md:col-span-2
+              %p.text-xs.uppercase.tracking-wide.text-gray-500 Description
+              %p.text-base.text-gray-900.mt-1= @contract.description.presence || "Not provided"
+
+            %div
+              %p.text-xs.uppercase.tracking-wide.text-gray-500 Vendor
+              %p.text-base.text-gray-900.mt-1= @contract.vendor&.name || "N/A"
+
+            %div
+              %p.text-xs.uppercase.tracking-wide.text-gray-500 Tier
+              %p.text-base.text-gray-900.mt-1= @contract.tier.presence || "Not specified"
+
+            %div
+              %p.text-xs.uppercase.tracking-wide.text-gray-500 Start Date
+              %p.text-base.text-gray-900.mt-1= @contract.start_date&.strftime("%b %d, %Y") || "Not provided"
+
+            %div
+              %p.text-xs.uppercase.tracking-wide.text-gray-500 End Date
+              %p.text-base.text-gray-900.mt-1= @contract.end_date&.strftime("%b %d, %Y") || "Not provided"
+
+            .md:col-span-2
+              %p.text-xs.uppercase.tracking-wide.text-gray-500 Social & Sustainability
+              %p.text-base.text-gray-900.mt-1= @contract.social_and_sustianability.presence || "Not provided"
+
+            .md:col-span-2.bg-gray-50.border.border-gray-200.rounded.p-4.grid.grid-cols-1.md:grid-cols-2.gap-4
+              %div
+                %p.text-xs.uppercase.tracking-wide.text-gray-500 Signed
+                %p.text-base.text-gray-900.mt-1= @contract.signed ? "Yes" : "No"
+
+              %div
+                %p.text-xs.uppercase.tracking-wide.text-gray-500 Signing Date
+                %p.text-base.text-gray-900.mt-1= @contract.signing_date&.strftime("%b %d, %Y") || "Not provided"
+
+              %div
+                %p.text-xs.uppercase.tracking-wide.text-gray-500 Date Last Checked
+                %p.text-base.text-gray-900.mt-1= @contract.date_last_checked&.strftime("%b %d, %Y") || "Not provided"
+
+          .pt-6.border-t.border-border-light.flex.flex-col.sm:flex-row.items-center.justify-between.gap-3
+            = link_to "Back to Request", request_path(@request), class: "w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 bg-white border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-colors"
+            = link_to "Edit Contract", edit_request_contract_path(@request), class: "w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 bg-[#440099] text-white font-semibold hover:bg-[#310070] transition-colors"

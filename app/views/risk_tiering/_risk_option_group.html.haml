@@ -1,0 +1,9 @@
+.uos-risk-options
+  - options.each do |value, level, description|
+    - input_id = "#{field}_#{value}"
+    %label.uos-risk-option{ for: input_id }
+      = form.radio_button field, value, id: input_id, required: value == '1'
+      %span.uos-risk-option-score= value
+      %span.uos-risk-option-body
+        %span.uos-risk-option-title= level
+        %span.uos-risk-option-description= description

@@ -1,0 +1,225 @@
+- content_for :head do
+  %link{ href: "https://fonts.googleapis.com", rel: "preconnect" }
+  %link{ href: "https://fonts.gstatic.com", rel: "preconnect", crossorigin: "" }
+  %link{ href: "https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap", rel: "stylesheet" }
+  %link{ href: "https://fonts.googleapis.com/icon?family=Material+Icons+Outlined", rel: "stylesheet" }
+  %script{ src: "https://cdn.tailwindcss.com?plugins=forms,typography" }
+  :javascript
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#440099",
+            "primary-dark": "#310070",
+            secondary: "#1ba4bd",
+            accent: "#C80050",
+            "background-light": "#F2F5F8",
+            "background-dark": "#111827",
+            "surface-light": "#FFFFFF",
+            "surface-dark": "#1F2937",
+            "border-light": "#E5E7EB",
+            "border-dark": "#374151"
+          },
+          fontFamily: {
+            sans: ['"Source Sans Pro"', "sans-serif"],
+            display: ['"Playfair Display"', "serif"]
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem"
+          }
+        }
+      }
+    };
+  :css
+    .request-show-page {
+      font-family: "Source Sans Pro", sans-serif;
+    }
+
+- request_date = @request.date_submitted
+- required_date = @request.date_required_by
+- ref_id = "PR-#{(request_date || Time.current).year}-#{@request.id.to_s.rjust(4, '0')}"
+- previous_tier_label = Request::RISK_TIERS.to_h.invert[@request.previous_tier] || 'Not set'
+- status_labels = { "Recieved" => "Draft", "TriageStarted" => "Triage Started", "AwaitingAgreement" => "Awaiting Agreement", "AwaitingVendor" => "Awaiting Vendor", "CreatingContract" => "Creating Contract", "Complete" => "Complete" }
+- status_styles = { "Recieved" => "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200", "TriageStarted" => "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200", "AwaitingAgreement" => "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200", "AwaitingVendor" => "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200", "CreatingContract" => "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-200", "Complete" => "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200" }
+- status_label = status_labels.fetch(@request.status, @request.status.to_s)
+- status_class = status_styles.fetch(@request.status, "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200")
+- requester_name = [@request.requester&.forename, @request.requester&.surname].compact.join(" ").presence || "Not assigned"
+- procurement_name = [@request.procurement_member&.forename, @request.procurement_member&.surname].compact.join(" ").presence || "Not assigned"
+- needs_action = ["AwaitingAgreement", "AwaitingVendor"].include?(@request.status)
+- workflow_button_class = "inline-flex w-full items-center justify-center gap-2 rounded-md border border-transparent bg-[#440099] px-4 py-2.5 mt-4 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-px hover:bg-[#310070] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#440099] focus:ring-offset-2 dark:focus:ring-offset-surface-dark"
+
+.request-show-page.bg-background-light.dark:bg-background-dark.text-gray-800.dark:text-gray-100.min-h-screen
+  .flex.flex-col.lg:flex-row.gap-6.p-4.md:p-8
+    %main.flex-1
+      .max-w-6xl.mx-auto.grid.grid-cols-1.lg:grid-cols-3.gap-6
+        .lg:col-span-2.space-y-6
+          .flex.flex-col.sm:flex-row.sm:items-center.justify-between.gap-4
+            %div
+              .flex.items-center.gap-2.text-sm.text-gray-500.dark:text-gray-400.mb-1
+                = link_to "My Requests", requests_path, class: "hover:underline"
+                %span.material-icons-outlined.text-xs chevron_right
+                %span= ref_id
+              %h1.text-2xl.font-bold.text-gray-900.dark:text-white.font-display= sanitize(@request.title.presence || "Request #{ref_id}")
+            .flex.flex-wrap.gap-2
+              = link_to "javascript:window.print()", class: "px-4 py-2 bg-white dark:bg-surface-dark border border-gray-300 dark:border-gray-600 rounded text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 shadow-sm flex items-center gap-2" do
+                %span.material-icons-outlined.text-sm print
+                Print
+              - if can?(:edit, @request)
+                = link_to edit_request_path(@request), class: "px-4 py-2 bg-white dark:bg-surface-dark border border-gray-300 dark:border-gray-600 rounded text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 shadow-sm" do
+                  Edit Request
+              - if can?(:destroy, @request)
+                = link_to request_path(@request), method: :delete, data: { confirm: "Are you sure you want to delete this request? This action cannot be undone." }, class: "px-4 py-2 bg-white dark:bg-surface-dark border border-gray-300 dark:border-gray-600 rounded text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 shadow-sm" do
+                  Delete Request
+
+          - if needs_action
+            %div{ class: "bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-4 rounded-r shadow-sm" }
+              .flex
+                .flex-shrink-0
+                  %span.material-icons-outlined.text-amber-500 info
+                .ml-3
+                  %h3.text-sm.font-medium.text-amber-800.dark:text-amber-200 Action Required
+                  .mt-2.text-sm.text-amber-700.dark:text-amber-300
+                    %p The procurement team is waiting for more input or approval before proceeding. Update the request details if needed.
+
+          .bg-surface-light.dark:bg-surface-dark.rounded-lg.shadow-sm.border.border-border-light.dark:border-border-dark.overflow-hidden
+            %div{ class: "px-6 py-4 border-b border-border-light dark:border-border-dark bg-gray-50/50 dark:bg-gray-800/50 flex justify-between items-center" }
+              %h2.text-lg.font-semibold.text-gray-900.dark:text-white Request Overview
+              %span{ class: "px-2.5 py-0.5 rounded-full text-xs font-medium #{status_class}" }= status_label
+            .p-6.grid.grid-cols-1.md:grid-cols-2.gap-6
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Request ID
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= ref_id
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Submission Date
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= request_date&.strftime("%b %d, %Y") || "Not provided"
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Date Required By
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= required_date&.strftime("%b %d, %Y") || "Not provided"
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Department
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= @request.department_name.presence || "Not provided"
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Cost Code
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= @request.cost_code.presence || "Not provided"
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Budget Approved
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= @request.budget_approved ? "Yes" : "No"
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Budget Value
+                %p.mt-1.text-lg.text-primary.dark:text-indigo-400.font-bold= format_currency(@request.budget_value)
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Estimated Procurement Value
+                %p.mt-1.text-lg.text-primary.dark:text-indigo-400.font-bold= format_currency(@request.estimated_procurement_value)
+              %div.md:col-span-2
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Title / Justification
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.leading-relaxed= sanitize @request.title.presence || "Not provided"
+
+          .bg-surface-light.dark:bg-surface-dark.rounded-lg.shadow-sm.border.border-border-light.dark:border-border-dark.p-6
+            %h2.text-lg.font-semibold.text-gray-900.dark:text-white.mb-4 Request Details
+            .grid.grid-cols-1.md:grid-cols-2.gap-6
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Requirement Type
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= @request.requirement_type.presence || "Not provided"
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Previous Tier
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= previous_tier_label
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Renewal
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= @request.is_renewal ? "Yes" : "No"
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Known Providers
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= sanitize(@request.known_providers.presence || "Not provided")
+              %div.md:col-span-2
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Key Information
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.leading-relaxed= sanitize(@request.key_information.presence || "Not provided")
+              %div.md:col-span-2
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Social Value And Sustainability
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.leading-relaxed= sanitize(@request.social_value_and_sustainability.presence || "Not provided")
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Requester
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= "#{requester_name} (ID: #{@request.requester_id || 'N/A'})"
+              %div
+                %label.block.text-sm.font-medium.text-gray-500.dark:text-gray-400 Procurement Team Member
+                %p.mt-1.text-sm.text-gray-900.dark:text-white.font-medium= "#{procurement_name} (ID: #{@request.procurement_team_id || 'N/A'})"
+
+
+        .space-y-6
+          - if can?(:manage, Request) && (!@request.procurement_team_id.nil?)
+            .bg-surface-light.dark:bg-surface-dark.rounded-lg.shadow-sm.border.border-border-light.dark:border-border-dark.p-6
+              %h3.text-base.font-semibold.text-gray-900.dark:text-white.mb-4 Procurement Workflow
+              - if @request.triage.present?
+                = render "triages/show", triage: @request.triage, request: @request
+                - if @request.agreement.present?
+                  = render "agreements/show", agreement: @request.agreement, request: @request
+                  - if @request.contract.present?
+                    = link_to request_contract_path(@request), class: workflow_button_class do
+                      %span.material-icons-outlined.text-base description
+                      View Contract
+                  - else
+                    = link_to new_request_contract_path(@request), class: workflow_button_class do
+                      %span.material-icons-outlined.text-base note_add
+                      Create Contract
+                - elsif @request.triage.date_completed.present?
+                  = link_to new_request_agreement_path(@request), class: workflow_button_class do
+                    %span.material-icons-outlined.text-base handshake
+                    Add Agreement
+              - else
+                = link_to new_request_triage_path(@request), class: workflow_button_class do
+                  %span.material-icons-outlined.text-base fact_check
+                  Start Triage
+          - elsif can?(:manage, Request)
+            .bg-surface-light.dark:bg-surface-dark.rounded-lg.shadow-sm.border.border-border-light.dark:border-border-dark.p-6
+              %h3.text-base.font-semibold.text-gray-900.dark:text-white.mb-4 Procurement Workflow
+              = link_to edit_request_path(@request), class: workflow_button_class do
+                %span.material-icons-outlined.text-base fact_check
+                Add Procurement Member
+
+          .bg-surface-light.dark:bg-surface-dark.rounded-lg.shadow-sm.border.border-border-light.dark:border-border-dark.p-6
+            %h3.text-base.font-semibold.text-gray-900.dark:text-white.mb-6 Request Timeline
+            .relative.pl-4
+              .absolute.top-0.left-6.h-full.w-0.5.bg-gray-200.dark:bg-gray-700.-z-10
+              %ul.space-y-8
+                %li.relative.flex.gap-4
+                  .flex-shrink-0.h-4.w-4.rounded-full.bg-green-500.border-2.border-white.dark:border-surface-dark.mt-1.5.z-10
+                  %div
+                    %p.text-sm.font-medium.text-gray-900.dark:text-white Submitted
+                    %p.text-xs.text-gray-500.dark:text-gray-400= request_date&.strftime("%b %d, %Y") || "Not provided"
+                %li.relative.flex.gap-4
+                  .flex-shrink-0.h-4.w-4.rounded-full.bg-amber-500.border-2.border-white.dark:border-surface-dark.mt-1.5.z-10
+                  %div
+                    %p.text-sm.font-bold.text-amber-600.dark:text-amber-400 Current Status
+                    %p.text-xs.font-medium.text-amber-600.dark:text-amber-400.mt-1= status_label
+                %li.relative.flex.gap-4{ class: "#{required_date.present? ? '' : 'opacity-50'}" }
+                  .flex-shrink-0.h-4.w-4.rounded-full.bg-gray-300.dark:bg-gray-600.border-2.border-white.dark:border-surface-dark.mt-1.5.z-10
+                  %div
+                    %p.text-sm.font-medium.text-gray-900.dark:text-white Required By
+                    %p.text-xs.text-gray-500.dark:text-gray-400= required_date&.strftime("%b %d, %Y") || "Not provided"
+
+          .bg-surface-light.dark:bg-surface-dark.rounded-lg.shadow-sm.border.border-border-light.dark:border-border-dark.p-6
+            %h3.text-sm.font-semibold.text-gray-500.dark:text-gray-400.uppercase.tracking-wider.mb-4 Stakeholders
+            %ul.space-y-4
+              %li.flex.items-center.gap-3
+                .h-8.w-8.rounded-full.bg-gray-200.dark:bg-gray-700.flex.items-center.justify-center.text-xs.text-gray-600.dark:text-gray-300
+                  RQ
+                %div
+                  %p.text-sm.font-medium.text-gray-900.dark:text-white= requester_name
+                  %p.text-xs.text-gray-500.dark:text-gray-400 Requester
+              %li.flex.items-center.gap-3
+                .h-8.w-8.rounded-full.bg-gray-200.dark:bg-gray-700.flex.items-center.justify-center.text-xs.text-gray-600.dark:text-gray-300
+                  PT
+                %div
+                  %p.text-sm.font-medium.text-gray-900.dark:text-white= procurement_name
+                  %p.text-xs.text-gray-500.dark:text-gray-400 Procurement Team Member
+
+  -# Triage and agreement details / next step button visible for proc/admins
+  -if can?(:manage, Request) && (!@request.procurement_team_id.nil?)
+    -if @request.triage.present?
+      = render 'triages/show', triage: @request.triage
+      -if @request.agreement.present?
+        = render 'agreements/show', agreement: @request.agreement
+      -else
+        = link_to "Add Agreement", new_request_agreement_path(@request), class: 'btn btn-outline-secondary ms-1 btn-sm'
+    -else
+      = link_to "Start Triage", new_request_triage_path(@request), class: 'btn btn-outline-secondary ms-1 btn-sm'
+

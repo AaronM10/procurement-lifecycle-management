@@ -1,0 +1,7 @@
+.row.mb-4
+  - metrics.each do |key, val|
+    .col-md-4
+      .card.text-center.shadow-sm
+        .card-body
+          %h5.card-title.text-muted= key
+          %h2.card-text.text-primary.fw-bold= val

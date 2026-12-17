@@ -1,0 +1,66 @@
+- submit_label = local_assigns.fetch(:submit_label, "Save Vendor")
+- cancel_label = local_assigns.fetch(:cancel_label, "Cancel")
+- cancel_path = local_assigns.fetch(:cancel_path, vendors_path)
+
+= simple_form_for(@vendor, html: { class: "uos-request-form", novalidate: true }) do |f|
+  = f.error_notification
+
+  .uos-form-card
+    .uos-form-card-header
+      %h3
+        %span.uos-step-badge 1
+        Vendor Details
+    .uos-form-card-body.row.g-4
+      .col-12
+        = f.input :name,
+          label: "Vendor Name",
+          required: true,
+          hint: "The supplier name used in procurement records.",
+          input_html: { class: "uos-input", placeholder: "e.g. Example Supplier" },
+          wrapper_html: { class: "uos-field mb-0" }
+      .col-md-6
+        = f.input :category,
+          as: :select,
+          include_blank: false,
+          collection: Vendor.categories.keys.map { |category| [category.underscore.humanize, category] },
+          input_html: { class: "uos-input" },
+          wrapper_html: { class: "uos-field mb-0" }
+      .col-12
+        = f.input :description,
+          as: :text,
+          label: "Supplier Notes",
+          hint: "Summarise services, supplier context, or procurement notes.",
+          input_html: { class: "uos-input", rows: 4 },
+          wrapper_html: { class: "uos-field mb-0" }
+
+  .uos-form-card
+    .uos-form-card-header
+      %h3
+        %span.uos-step-badge 2
+        Contact Information
+    .uos-form-card-body.row.g-4
+      .col-md-6
+        = f.input :email,
+          as: :email,
+          required: true,
+          input_html: { class: "uos-input", placeholder: "supplier@example.com" },
+          wrapper_html: { class: "uos-field mb-0" }
+      .col-md-6
+        = f.input :phone_number,
+          as: :tel,
+          required: true,
+          label: "Phone Number",
+          input_html: { class: "uos-input", placeholder: "+44 114 496 0000" },
+          wrapper_html: { class: "uos-field mb-0" }
+      .col-12
+        = f.input :address,
+          as: :text,
+          required: true,
+          input_html: { class: "uos-input", rows: 3 },
+          wrapper_html: { class: "uos-field mb-0" }
+
+  .uos-actions
+    = link_to cancel_label, cancel_path, class: "btn uos-btn uos-btn-secondary"
+    %button.btn.uos-btn.uos-btn-primary{ type: "submit" }
+      = submit_label
+      %i.bi.bi-check2-circle

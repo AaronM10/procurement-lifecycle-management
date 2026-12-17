@@ -1,0 +1,17 @@
+- content_for :title, 'Edit User'
+
+.uos-request-page
+  .uos-request-shell
+    %nav.uos-breadcrumbs{ aria: { label: 'breadcrumb' } }
+      %ol
+        %li= link_to 'Home', root_path
+        %li= link_to 'Users', users_path
+        %li Edit User
+
+    .uos-page-heading
+      %h2 Edit User
+      %p.uos-ref
+        User ID
+        %span= @user.id
+
+    = render 'users/form'

@@ -1,0 +1,68 @@
+- content_for :title, 'User Details'
+
+- user_name = [@user.forename, @user.surname].compact.join(' ').presence || 'Not provided'
+
+.uos-request-page
+  .uos-request-shell
+    %nav.uos-breadcrumbs{ aria: { label: 'breadcrumb' } }
+      %ol
+        %li= link_to 'Home', root_path
+        %li= link_to 'Users', users_path
+        %li User Details
+
+    .uos-page-heading
+      %h2 User Details
+      %p.uos-ref
+        User ID
+        %span= @user.id
+
+    .uos-form-card
+      .uos-form-card-header
+        %h3
+          %span.uos-step-badge 1
+          User Identity
+      .uos-form-card-body.row.g-4
+        .col-md-6
+          .uos-field.mb-0
+            %label.form-label{ for: 'username' } Username
+            %input.uos-input{ type: 'text', id: 'username', value: @user.username.presence || 'Manual account', readonly: true }
+        .col-md-6
+          .uos-field.mb-0
+            %label.form-label{ for: 'forename' } Forename
+            %input.uos-input{ type: 'text', id: 'forename', value: @user.forename.presence || 'Not provided', readonly: true }
+        .col-md-6
+          .uos-field.mb-0
+            %label.form-label{ for: 'surname' } Surname
+            %input.uos-input{ type: 'text', id: 'surname', value: @user.surname.presence || 'Not provided', readonly: true }
+        .col-12
+          .uos-field.mb-0
+            %label.form-label{ for: 'email' } Email
+            %input.uos-input{ type: 'text', id: 'email', value: @user.email, readonly: true }
+        .col-md-6
+          .uos-field.mb-0
+            %label.form-label{ for: 'department_code' } Department Code
+            %input.uos-input{ type: 'text', id: 'department_code', value: @user.ou.presence || 'Not provided', readonly: true }
+        .col-md-6
+          .uos-field.mb-0
+            %label.form-label{ for: 'account_type' } Account Type
+            %input.uos-input{ type: 'text', id: 'account_type', value: @user.account_type.presence || 'Not provided', readonly: true }
+
+    .uos-form-card
+      .uos-form-card-header
+        %h3
+          %span.uos-step-badge 2
+          Access and Role
+      .uos-form-card-body.row.g-4
+        .col-md-6
+          .uos-field.mb-0
+            %label.form-label{ for: 'role' } Role
+            %input.uos-input{ type: 'text', id: 'role', value: @user.role.to_s.titleize, readonly: true }
+        .col-md-6
+          .uos-field.mb-0
+            %label.form-label{ for: 'sign_in_count' } Sign In Count
+            %input.uos-input{ type: 'text', id: 'sign_in_count', value: (@user.sign_in_count || 0), readonly: true }
+
+    .uos-actions
+      = link_to 'Back to Users', users_path, class: 'btn uos-btn uos-btn-secondary'
+      = link_to edit_user_path(@user), class: 'btn uos-btn uos-btn-primary' do
+        Edit User
